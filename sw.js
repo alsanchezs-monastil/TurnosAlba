@@ -1,4 +1,4 @@
-const CACHE_NAME = "turnos-alba-pwa-v1";
+const CACHE_NAME = "turnos-alba-pwa-v4";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -27,12 +27,10 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Nunca cachear peticiones de API o funciones de Netlify
   if (req.method !== "GET" || url.pathname.startsWith("/api/") || url.pathname.startsWith("/.netlify/")) {
     return;
   }
 
-  // Estrategia Network-First con respaldo en caché para funcionar incluso sin cobertura
   event.respondWith(
     fetch(req)
       .then((res) => {

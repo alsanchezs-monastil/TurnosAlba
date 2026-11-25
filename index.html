@@ -462,7 +462,7 @@
     }
 
     .day-code {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.1;
@@ -477,35 +477,48 @@
       margin-top: 8px;
     }
 
-    /* PINCELES */
+    /* PINCELES AGRUPADOS */
+    .brush-section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 10px 0 6px;
+    }
+
+    .brush-section-label:first-of-type {
+      margin-top: 2px;
+    }
+
     .brushes-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 7px;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .brushes-grid {
         grid-template-columns: repeat(2, 1fr);
       }
       .day-cell {
         min-height: 48px;
         border-radius: 13px;
-        padding: 5px 3px;
+        padding: 5px 2px;
       }
       .day-code {
-        font-size: 12.5px;
+        font-size: 11.5px;
       }
     }
 
     .brush-btn {
-      border-radius: 14px;
+      border-radius: 13px;
       border: 2px solid transparent;
-      padding: 8px 9px;
+      padding: 7px 8px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       text-align: left;
       font-family: inherit;
       transition: all 0.15s ease;
@@ -523,13 +536,14 @@
     }
 
     .brush-code-pill {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
-      min-width: 34px;
+      min-width: 36px;
       text-align: center;
       padding: 3px 4px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.45);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.48);
+      flex-shrink: 0;
     }
 
     .brush-info {
@@ -539,7 +553,7 @@
     }
 
     .brush-name {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       line-height: 1.15;
       white-space: nowrap;
@@ -548,7 +562,7 @@
     }
 
     .brush-sub {
-      font-size: 10.5px;
+      font-size: 10px;
       opacity: 0.82;
       font-weight: 600;
     }
@@ -564,6 +578,7 @@
       align-items: baseline;
       margin-bottom: 6px;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .big-pct {
@@ -671,7 +686,19 @@
       font-weight: 500;
     }
 
-    /* TARJETAS DESPLEGABLES VACACIONES / LD */
+    .reg-note-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #f2ebe0;
+      border: 1px solid #dfd3bf;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* TARJETAS DESPLEGABLES VACACIONES / LD (4 TARJETAS: ALBA Y LUCÍA) */
     .leave-cards-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -689,7 +716,7 @@
       background: var(--bg-card);
       border: 1.5px solid var(--border-soft);
       border-radius: 20px;
-      padding: 14px 16px;
+      padding: 13px 15px;
       box-shadow: var(--shadow-soft);
       cursor: pointer;
       transition: all 0.18s ease;
@@ -705,13 +732,14 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
+      gap: 6px;
     }
 
     .leave-title {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
     }
 
@@ -719,6 +747,7 @@
       width: 12px;
       height: 12px;
       border-radius: 4px;
+      flex-shrink: 0;
     }
 
     .leave-metrics {
@@ -798,7 +827,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 12.5px;
-      min-width: 560px;
+      min-width: 600px;
     }
 
     table.summary-table th {
@@ -876,7 +905,7 @@
       border: 1px solid #b8d8ee;
       padding: 1px 6px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
     }
 
@@ -886,7 +915,7 @@
       border: 1px solid #d3c0ef;
       padding: 1px 6px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
     }
 
@@ -945,6 +974,12 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-soft);
+      line-height: 1.3;
     }
 
     .field-input {
@@ -1189,11 +1224,11 @@
 
       <!-- PINCELES RÁPIDOS DEBAJO DEL CALENDARIO -->
       <div class="card">
-        <div class="card-title-row" style="margin-bottom: 10px;">
+        <div class="card-title-row" style="margin-bottom: 8px;">
           <h2 class="card-title">🖌️ Pincel rápido activo</h2>
-          <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 600;" id="activeBrushLabel">Alba · Mañana (A.M.)</span>
+          <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 700;" id="activeBrushLabel">Alba · Mañana (A.M.)</span>
         </div>
-        <div class="brushes-grid" id="brushesGrid"></div>
+        <div id="brushesContainer"></div>
       </div>
 
       <!-- RESUMEN MENSUAL COMPLETO AL PIE DEL CALENDARIO -->
@@ -1216,7 +1251,7 @@
         </div>
       </div>
 
-      <!-- TARJETAS DESPLEGABLES DE VACACIONES Y LD -->
+      <!-- 4 TARJETAS DESPLEGABLES DE VACACIONES Y LD (ALBA Y LUCÍA) -->
       <div class="leave-cards-grid" id="leaveCardsContainer"></div>
 
       <!-- CONTENIDO DINÁMICO ANUAL O MENSUAL -->
@@ -1251,23 +1286,66 @@
 
       <div class="card">
         <div class="card-title-row">
-          <h2 class="card-title">🌴 Cupos Anuales (<span id="cfgQuotaYear">2026</span>)</h2>
+          <h2 class="card-title">⏱️ Jornada Anual y Saldo Año Anterior (<span id="cfgHoursYear">2026</span>)</h2>
         </div>
         <div class="form-grid">
           <div class="field-group">
-            <label class="field-label">Días de Vacaciones disponibles</label>
-            <input type="number" class="field-input" id="cfgVacQuota" min="0" max="60" />
+            <label class="field-label" id="lblTargetHoursP1">Horas totales anuales Alba (objetivo)</label>
+            <input type="number" class="field-input" id="cfgTargetHoursP1" min="0" max="3000" step="0.5" />
+            <span class="field-hint">Ej. 1.533 h al 100% → 1.150 h al 75% (horas efectivas).</span>
           </div>
           <div class="field-group">
-            <label class="field-label">Días de Libre Disposición (LD)</label>
-            <input type="number" class="field-input" id="cfgLdQuota" min="0" max="30" />
+            <label class="field-label" id="lblCarryoverP1">Horas arrastradas año anterior Alba</label>
+            <input type="number" class="field-input" id="cfgCarryoverP1" min="-500" max="500" step="0.5" />
+            <span class="field-hint">Positivo (+14) = debe horas (suma al objetivo). Negativo (-7) = a favor.</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="lblTargetHoursP2">Horas totales anuales Lucía (objetivo)</label>
+            <input type="number" class="field-input" id="cfgTargetHoursP2" min="0" max="3000" step="0.5" />
+            <span class="field-hint">Ej. 1.533 h al 100% → 383 h al 25% (horas efectivas).</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="lblCarryoverP2">Horas arrastradas año anterior Lucía</label>
+            <input type="number" class="field-input" id="cfgCarryoverP2" min="-500" max="500" step="0.5" />
+            <span class="field-hint">Positivo (+) = horas que debe del año anterior. Negativo (-) = a favor.</span>
+          </div>
+          <div class="field-group" style="grid-column: 1 / -1;">
+            <label class="field-label">Cómputo de Vacaciones y LD frente al objetivo anual de horas</label>
+            <select class="field-input" id="cfgIncludeLeaveInHours">
+              <option value="false">Solo horas trabajadas efectivas — Regulación Estatuto Marco (V y LD ya descontados del objetivo)</option>
+              <option value="true">Sumar V y LD como horas de turno (si el objetivo introducido es jornada bruta anual)</option>
+            </select>
           </div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-title-row">
-          <h2 class="card-title">🎨 Colores de los Turnos</h2>
+          <h2 class="card-title">🌴 Cupos Anuales Vacaciones y LD (<span id="cfgQuotaYear">2026</span>)</h2>
+        </div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" id="lblVacQuotaP1">Días de Vacaciones Alba</label>
+            <input type="number" class="field-input" id="cfgVacQuotaP1" min="0" max="60" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="lblLdQuotaP1">Días de Libre Disposición (LD) Alba</label>
+            <input type="number" class="field-input" id="cfgLdQuotaP1" min="0" max="30" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="lblVacQuotaP2">Días de Vacaciones Lucía</label>
+            <input type="number" class="field-input" id="cfgVacQuotaP2" min="0" max="60" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="lblLdQuotaP2">Días de Libre Disposición (LD) Lucía</label>
+            <input type="number" class="field-input" id="cfgLdQuotaP2" min="0" max="30" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">🎨 Colores de los Turnos y Ausencias</h2>
           <button class="btn" id="resetColorsBtn">Restaurar paleta natura</button>
         </div>
         <div class="form-grid" id="colorsConfigGrid"></div>
@@ -1317,7 +1395,7 @@
 
   <script>
     (function () {
-      // REGISTRO DE SERVICE WORKER PARA INSTALACIÓN PWA EN CHROME
+      // REGISTRO DE SERVICE WORKER PARA INSTALACIÓN PWA
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -1362,13 +1440,15 @@
       const MONTHS_SHORT = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
       const DEFAULT_COLORS = {
-        AM: "#4ea685",
-        AT: "#2f7a78",
-        LM: "#e59a4c",
-        LT: "#cf6a4c",
-        F:  "#dc5b6c",
-        V:  "#4b9cd3",
-        LD: "#966fd6"
+        AM:  "#4ea685",   // Alba Mañana - Verde salvia fresco
+        AT:  "#2f7a78",   // Alba Tarde - Verde eucalipto profundo
+        LM:  "#e59a4c",   // Lucía Mañana - Melocotón dorado cálido
+        LT:  "#cf6a4c",   // Lucía Tarde - Terracota coral suave
+        F:   "#dc5b6c",   // Festivo - Frambuesa pastel
+        VA:  "#3b82d6",   // Vacaciones Alba - Azul cielo intenso
+        LDA: "#8a63d2",   // LD Alba - Violeta lavanda
+        VL:  "#56b2d4",   // Vacaciones Lucía - Celeste aguamarina claro
+        LDL: "#c06ba8"    // LD Lucía - Malva orquídea suave
       };
 
       const DEFAULT_STATE = {
@@ -1378,13 +1458,19 @@
           person2Name: "Lucía",
           targetPct: 75,
           shiftHours: 7,
+          includeLeaveInHours: false, // Regulación Estatuto Marco: horas efectivas
           pinEnabled: true,
           pinCode: "1234",
           colors: { ...DEFAULT_COLORS },
+          annualHours: {
+            2025: { targetP1: 1150, carryoverP1: 0, targetP2: 383, carryoverP2: 0 },
+            2026: { targetP1: 1150, carryoverP1: 0, targetP2: 383, carryoverP2: 0 },
+            2027: { targetP1: 1150, carryoverP1: 0, targetP2: 383, carryoverP2: 0 }
+          },
           quotas: {
-            2025: { vac: 23, ld: 6 },
-            2026: { vac: 23, ld: 6 },
-            2027: { vac: 23, ld: 6 }
+            2025: { vacP1: 23, ldP1: 6, vacP2: 23, ldP2: 6 },
+            2026: { vacP1: 23, ldP1: 6, vacP2: 23, ldP2: 6 },
+            2027: { vacP1: 23, ldP1: 6, vacP2: 23, ldP2: 6 }
           }
         },
         shifts: {}
@@ -1392,6 +1478,75 @@
 
       const STORAGE_KEY = "turnos_alba_state_v1";
       const UNLOCK_SESSION_KEY = "turnos_alba_unlocked_session";
+
+      function migrateAndNormalizeState(rawObj) {
+        const base = structuredClone(DEFAULT_STATE);
+        if (!rawObj || typeof rawObj !== "object") return base;
+
+        const merged = {
+          ...base,
+          ...rawObj,
+          settings: {
+            ...base.settings,
+            ...(rawObj.settings || {}),
+            colors: {
+              ...DEFAULT_COLORS,
+              ...((rawObj.settings && rawObj.settings.colors) || {})
+            },
+            annualHours: {
+              ...base.settings.annualHours,
+              ...((rawObj.settings && rawObj.settings.annualHours) || {})
+            },
+            quotas: {
+              ...base.settings.quotas,
+              ...((rawObj.settings && rawObj.settings.quotas) || {})
+            }
+          },
+          shifts: { ...(rawObj.shifts || {}) }
+        };
+
+        // Migrar colores antiguos V / LD si existieran
+        if (rawObj.settings && rawObj.settings.colors) {
+          if (rawObj.settings.colors.V && !rawObj.settings.colors.VA) {
+            merged.settings.colors.VA = rawObj.settings.colors.V;
+          }
+          if (rawObj.settings.colors.LD && !rawObj.settings.colors.LDA) {
+            merged.settings.colors.LDA = rawObj.settings.colors.LD;
+          }
+        }
+
+        // Migrar cupos antiguos { vac, ld } al nuevo formato separado { vacP1, ldP1, vacP2, ldP2 }
+        Object.keys(merged.settings.quotas).forEach((yr) => {
+          const q = merged.settings.quotas[yr];
+          if (q && typeof q === "object") {
+            if (q.vacP1 === undefined) q.vacP1 = q.vac ?? 23;
+            if (q.ldP1 === undefined) q.ldP1 = q.ld ?? 6;
+            if (q.vacP2 === undefined) q.vacP2 = 23;
+            if (q.ldP2 === undefined) q.ldP2 = 6;
+          }
+        });
+
+        // Migrar códigos antiguos V, LD, CV, CLD a Alba (VA, LDA, CVA, CLDA)
+        const legacyMap = { V: "VA", LD: "LDA", CV: "CVA", CLD: "CLDA" };
+        Object.keys(merged.shifts).forEach((dateKey) => {
+          const val = merged.shifts[dateKey];
+          if (legacyMap[val]) {
+            merged.shifts[dateKey] = legacyMap[val];
+          }
+        });
+
+        return merged;
+      }
+
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          return migrateAndNormalizeState(JSON.parse(raw));
+        } catch (e) {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
 
       let state = loadLocalState();
       const now = new Date();
@@ -1401,35 +1556,8 @@
       let recuentoMode = "anual";
       let recuentoMonth = now.getMonth();
       let activeBrush = "AM";
-      let openLeaveDrawer = null;
+      let openLeaveDrawer = null; // "VA" | "LDA" | "VL" | "LDL" | null
       let pinBuffer = "";
-
-      function loadLocalState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(DEFAULT_STATE);
-          const parsed = JSON.parse(raw);
-          return {
-            ...structuredClone(DEFAULT_STATE),
-            ...parsed,
-            settings: {
-              ...structuredClone(DEFAULT_STATE.settings),
-              ...(parsed.settings || {}),
-              colors: {
-                ...DEFAULT_COLORS,
-                ...((parsed.settings && parsed.settings.colors) || {})
-              },
-              quotas: {
-                ...structuredClone(DEFAULT_STATE.settings.quotas),
-                ...((parsed.settings && parsed.settings.quotas) || {})
-              }
-            },
-            shifts: parsed.shifts || {}
-          };
-        } catch (e) {
-          return structuredClone(DEFAULT_STATE);
-        }
-      }
 
       function saveLocalState() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1464,23 +1592,7 @@
           const data = await res.json();
           if (data && data.ok) {
             if (data.state && (!state.updatedAt || Number(data.state.updatedAt) > Number(state.updatedAt))) {
-              state = {
-                ...structuredClone(DEFAULT_STATE),
-                ...data.state,
-                settings: {
-                  ...structuredClone(DEFAULT_STATE.settings),
-                  ...(data.state.settings || {}),
-                  colors: {
-                    ...DEFAULT_COLORS,
-                    ...((data.state.settings && data.state.settings.colors) || {})
-                  },
-                  quotas: {
-                    ...structuredClone(DEFAULT_STATE.settings.quotas),
-                    ...((data.state.settings && data.state.settings.quotas) || {})
-                  }
-                },
-                shifts: data.state.shifts || {}
-              };
+              state = migrateAndNormalizeState(data.state);
               saveLocalState();
               renderAll();
               if (!silent) showToast("Cuadrante actualizado desde la nube");
@@ -1517,7 +1629,7 @@
           const data = await res.json();
           if (data && data.ok) {
             if (data.merged && data.state) {
-              state = data.state;
+              state = migrateAndNormalizeState(data.state);
               saveLocalState();
               renderAll();
             }
@@ -1564,16 +1676,23 @@
         const c = state.settings.colors;
 
         const map = {
-          AM:  { code: "A.M.", label: `${p1} · Mañana`, short: "Mañana", color: c.AM, striped: false },
-          AT:  { code: "A.T.", label: `${p1} · Tarde`, short: "Tarde", color: c.AT, striped: false },
-          LM:  { code: "L.M.", label: `${p2} · Mañana`, short: "Mañana", color: c.LM, striped: false },
-          LT:  { code: "L.T.", label: `${p2} · Tarde`, short: "Tarde", color: c.LT, striped: false },
-          F:   { code: "F.",   label: "Festivo", short: "No laborable", color: c.F, striped: false },
-          V:   { code: "V.",   label: "Vacaciones", short: "Descuenta cupo", color: c.V, striped: false },
-          LD:  { code: "LD",   label: "Libre Disposición", short: "Descuenta cupo", color: c.LD, striped: false },
-          CV:  { code: "C.V.", label: "Cierre · Vacaciones", short: "Cierre servicio", color: c.V, striped: true },
-          CLD: { code: "C.LD", label: "Cierre · LD", short: "Cierre servicio", color: c.LD, striped: true },
-          ERASE: { code: "✕",  label: "Borrar día", short: "Quitar turno", color: "#9c9183", striped: false }
+          AM:   { code: "A.M.", label: `${p1} · Mañana`, short: "Mañana", color: c.AM, striped: false },
+          AT:   { code: "A.T.", label: `${p1} · Tarde`, short: "Tarde", color: c.AT, striped: false },
+          LM:   { code: "L.M.", label: `${p2} · Mañana`, short: "Mañana", color: c.LM, striped: false },
+          LT:   { code: "L.T.", label: `${p2} · Tarde`, short: "Tarde", color: c.LT, striped: false },
+          F:    { code: "F.",   label: "Festivo", short: "No laborable", color: c.F, striped: false },
+
+          VA:   { code: "V.A.", label: `Vacaciones ${p1}`, short: `Cupo ${p1}`, color: c.VA, striped: false },
+          LDA:  { code: "LD.A", label: `LD ${p1}`, short: `Cupo ${p1}`, color: c.LDA, striped: false },
+          CVA:  { code: "C.VA", label: `Cierre · Vac. ${p1}`, short: `Cierre (${p1})`, color: c.VA, striped: true },
+          CLDA: { code: "C.LA", label: `Cierre · LD ${p1}`, short: `Cierre (${p1})`, color: c.LDA, striped: true },
+
+          VL:   { code: "V.L.", label: `Vacaciones ${p2}`, short: `Cupo ${p2}`, color: c.VL, striped: false },
+          LDL:  { code: "LD.L", label: `LD ${p2}`, short: `Cupo ${p2}`, color: c.LDL, striped: false },
+          CVL:  { code: "C.VL", label: `Cierre · Vac. ${p2}`, short: `Cierre (${p2})`, color: c.VL, striped: true },
+          CLDL: { code: "C.LL", label: `Cierre · LD ${p2}`, short: `Cierre (${p2})`, color: c.LDL, striped: true },
+
+          ERASE:{ code: "✕",    label: "Borrar día", short: "Quitar turno", color: "#9c9183", striped: false }
         };
         return map[code] || null;
       }
@@ -1592,7 +1711,7 @@
         return `background: ${baseBg}; border-color: ${borderCol}; color: ${textCol};`;
       }
 
-      // FORMATOS DE FECHA
+      // FORMATOS DE FECHA Y NÚMEROS
       function pad2(n) {
         return String(n).padStart(2, "0");
       }
@@ -1611,13 +1730,49 @@
         return `${d} ${MONTHS_SHORT[m - 1]}`;
       }
 
+      function fmtNum(val) {
+        const rounded = Math.round(val * 10) / 10;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace(".", ",");
+      }
+
+      function fmtSignedHours(val) {
+        const rounded = Math.round(val * 10) / 10;
+        if (Math.abs(rounded) < 0.05) return "0 h";
+        const sign = rounded > 0 ? "+" : "";
+        return `${sign}${fmtNum(rounded)} h`;
+      }
+
+      function getYearQuotas(year) {
+        const q = (state.settings.quotas && state.settings.quotas[year]) || {};
+        return {
+          vacP1: Number(q.vacP1 ?? 23),
+          ldP1: Number(q.ldP1 ?? 6),
+          vacP2: Number(q.vacP2 ?? 23),
+          ldP2: Number(q.ldP2 ?? 6)
+        };
+      }
+
+      function getYearAnnualHoursConfig(year) {
+        const pct1 = Number(state.settings.targetPct) || 75;
+        const pct2 = Math.max(0, 100 - pct1);
+        const defaultBase = 1533;
+        const cfg = (state.settings.annualHours && state.settings.annualHours[year]) || {};
+        return {
+          targetP1: Number(cfg.targetP1 ?? Math.round((defaultBase * pct1) / 100)),
+          carryoverP1: Number(cfg.carryoverP1 ?? 0),
+          targetP2: Number(cfg.targetP2 ?? Math.round((defaultBase * pct2) / 100)),
+          carryoverP2: Number(cfg.carryoverP2 ?? 0)
+        };
+      }
+
       // CÁLCULO DE ESTADÍSTICAS MENSUALES Y ANUALES
       function computeMonthStats(year, month) {
         const daysInMonth = new Date(year, month + 1, 0).getDate();
         const hoursPerShift = Number(state.settings.shiftHours) || 7;
         const targetRatio = (Number(state.settings.targetPct) || 75) / 100;
 
-        let am = 0, at = 0, lm = 0, lt = 0, festivos = 0, vac = 0, ld = 0;
+        let am = 0, at = 0, lm = 0, lt = 0, festivos = 0;
+        let vacP1 = 0, ldP1 = 0, vacP2 = 0, ldP2 = 0;
 
         for (let d = 1; d <= daysInMonth; d++) {
           const key = toDateKey(year, month, d);
@@ -1628,8 +1783,10 @@
           else if (s === "LM") lm++;
           else if (s === "LT") lt++;
           else if (s === "F") festivos++;
-          else if (s === "V" || s === "CV") vac++;
-          else if (s === "LD" || s === "CLD") ld++;
+          else if (s === "VA" || s === "CVA") vacP1++;
+          else if (s === "LDA" || s === "CLDA") ldP1++;
+          else if (s === "VL" || s === "CVL") vacP2++;
+          else if (s === "LDL" || s === "CLDL") ldP2++;
         }
 
         const albaShifts = am + at;
@@ -1656,8 +1813,10 @@
           expectedAlbaShifts,
           deviationShifts,
           festivos,
-          vac,
-          ld
+          vacP1,
+          ldP1,
+          vacP2,
+          ldP2
         };
       }
 
@@ -1679,14 +1838,17 @@
           acc.totalHours += m.totalHours;
           acc.effectiveWorkdays += m.effectiveWorkdays;
           acc.festivos += m.festivos;
-          acc.vac += m.vac;
-          acc.ld += m.ld;
+          acc.vacP1 += m.vacP1;
+          acc.ldP1 += m.ldP1;
+          acc.vacP2 += m.vacP2;
+          acc.ldP2 += m.ldP2;
           return acc;
         }, {
           am: 0, at: 0, lm: 0, lt: 0,
           albaShifts: 0, luciaShifts: 0,
           albaHours: 0, luciaHours: 0, totalHours: 0,
-          effectiveWorkdays: 0, festivos: 0, vac: 0, ld: 0
+          effectiveWorkdays: 0, festivos: 0,
+          vacP1: 0, ldP1: 0, vacP2: 0, ldP2: 0
         });
 
         const targetRatio = (Number(state.settings.targetPct) || 75) / 100;
@@ -1694,46 +1856,102 @@
         totals.expectedAlbaShifts = totals.effectiveWorkdays * targetRatio;
         totals.deviationShifts = totals.albaShifts - totals.expectedAlbaShifts;
 
+        // Listados exactos de Vacaciones y LD por persona
         const todayKey = getTodayKey();
-        const vacDisfrutados = [];
-        const vacPrevistos = [];
-        const ldDisfrutados = [];
-        const ldPrevistos = [];
+        const vacP1Disf = [], vacP1Prev = [];
+        const ldP1Disf = [], ldP1Prev = [];
+        const vacP2Disf = [], vacP2Prev = [];
+        const ldP2Disf = [], ldP2Prev = [];
 
         const prefix = `${year}-`;
         Object.keys(state.shifts).sort().forEach((key) => {
           if (!key.startsWith(prefix)) return;
           const s = state.shifts[key];
-          if (s === "V" || s === "CV") {
-            const item = { dateKey: key, isCierre: s === "CV" };
-            if (key <= todayKey) vacDisfrutados.push(item);
-            else vacPrevistos.push(item);
-          } else if (s === "LD" || s === "CLD") {
-            const item = { dateKey: key, isCierre: s === "CLD" };
-            if (key <= todayKey) ldDisfrutados.push(item);
-            else ldPrevistos.push(item);
+          if (s === "VA" || s === "CVA") {
+            const item = { dateKey: key, isCierre: s === "CVA" };
+            (key <= todayKey ? vacP1Disf : vacP1Prev).push(item);
+          } else if (s === "LDA" || s === "CLDA") {
+            const item = { dateKey: key, isCierre: s === "CLDA" };
+            (key <= todayKey ? ldP1Disf : ldP1Prev).push(item);
+          } else if (s === "VL" || s === "CVL") {
+            const item = { dateKey: key, isCierre: s === "CVL" };
+            (key <= todayKey ? vacP2Disf : vacP2Prev).push(item);
+          } else if (s === "LDL" || s === "CLDL") {
+            const item = { dateKey: key, isCierre: s === "CLDL" };
+            (key <= todayKey ? ldP2Disf : ldP2Prev).push(item);
           }
         });
 
-        const quotaObj = (state.settings.quotas && state.settings.quotas[year]) || { vac: 23, ld: 6 };
-        const vacQuota = Number(quotaObj.vac ?? 23);
-        const ldQuota = Number(quotaObj.ld ?? 6);
+        const quotas = getYearQuotas(year);
+        const hoursCfg = getYearAnnualHoursConfig(year);
+        const hoursPerShift = Number(state.settings.shiftHours) || 7;
+        const includeLeave = Boolean(state.settings.includeLeaveInHours);
+
+        const leaveHoursP1 = (totals.vacP1 + totals.ldP1) * hoursPerShift;
+        const leaveHoursP2 = (totals.vacP2 + totals.ldP2) * hoursPerShift;
+
+        const computableP1 = totals.albaHours + (includeLeave ? leaveHoursP1 : 0);
+        const computableP2 = totals.luciaHours + (includeLeave ? leaveHoursP2 : 0);
+        const computableTotal = computableP1 + computableP2;
+
+        const requiredP1 = hoursCfg.targetP1 + hoursCfg.carryoverP1;
+        const requiredP2 = hoursCfg.targetP2 + hoursCfg.carryoverP2;
+        const requiredTotal = requiredP1 + requiredP2;
 
         return {
           year,
           months,
           totals,
-          vac: {
-            quota: vacQuota,
-            disfrutados: vacDisfrutados,
-            previstos: vacPrevistos,
-            pendientes: vacQuota - vacDisfrutados.length - vacPrevistos.length
+          hoursTracking: {
+            includeLeave,
+            p1: {
+              worked: totals.albaHours,
+              computable: computableP1,
+              baseTarget: hoursCfg.targetP1,
+              carryover: hoursCfg.carryoverP1,
+              required: requiredP1,
+              remaining: requiredP1 - computableP1
+            },
+            p2: {
+              worked: totals.luciaHours,
+              computable: computableP2,
+              baseTarget: hoursCfg.targetP2,
+              carryover: hoursCfg.carryoverP2,
+              required: requiredP2,
+              remaining: requiredP2 - computableP2
+            },
+            total: {
+              worked: totals.totalHours,
+              computable: computableTotal,
+              baseTarget: hoursCfg.targetP1 + hoursCfg.targetP2,
+              carryover: hoursCfg.carryoverP1 + hoursCfg.carryoverP2,
+              required: requiredTotal,
+              remaining: requiredTotal - computableTotal
+            }
           },
-          ld: {
-            quota: ldQuota,
-            disfrutados: ldDisfrutados,
-            previstos: ldPrevistos,
-            pendientes: ldQuota - ldDisfrutados.length - ldPrevistos.length
+          vacP1: {
+            quota: quotas.vacP1,
+            disfrutados: vacP1Disf,
+            previstos: vacP1Prev,
+            pendientes: quotas.vacP1 - vacP1Disf.length - vacP1Prev.length
+          },
+          ldP1: {
+            quota: quotas.ldP1,
+            disfrutados: ldP1Disf,
+            previstos: ldP1Prev,
+            pendientes: quotas.ldP1 - ldP1Disf.length - ldP1Prev.length
+          },
+          vacP2: {
+            quota: quotas.vacP2,
+            disfrutados: vacP2Disf,
+            previstos: vacP2Prev,
+            pendientes: quotas.vacP2 - vacP2Disf.length - vacP2Prev.length
+          },
+          ldP2: {
+            quota: quotas.ldP2,
+            disfrutados: ldP2Disf,
+            previstos: ldP2Prev,
+            pendientes: quotas.ldP2 - ldP2Disf.length - ldP2Prev.length
           }
         };
       }
@@ -1837,8 +2055,9 @@
       }
 
       function renderBrushes() {
-        const order = ["AM", "AT", "LM", "LT", "F", "V", "LD", "CV", "CLD", "ERASE"];
-        const container = document.getElementById("brushesGrid");
+        const p1 = state.settings.person1Name || "Alba";
+        const p2 = state.settings.person2Name || "Lucía";
+        const container = document.getElementById("brushesContainer");
         container.innerHTML = "";
 
         const activeMeta = getShiftMeta(activeBrush);
@@ -1846,32 +2065,59 @@
           document.getElementById("activeBrushLabel").textContent = `${activeMeta.label} (${activeMeta.code})`;
         }
 
-        order.forEach((code) => {
-          const meta = getShiftMeta(code);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "brush-btn" + (activeBrush === code ? " active" : "");
-
-          if (code === "ERASE") {
-            btn.setAttribute("style", "background: #efe8dc; color: #5b5247;");
-          } else {
-            btn.setAttribute("style", getCellVisualStyle(code));
+        const groups = [
+          {
+            title: "Turnos de trabajo y festivos",
+            codes: ["AM", "AT", "LM", "LT", "F", "ERASE"]
+          },
+          {
+            title: `Vacaciones, LD y Cierres · ${p1}`,
+            codes: ["VA", "LDA", "CVA", "CLDA"]
+          },
+          {
+            title: `Vacaciones, LD y Cierres · ${p2}`,
+            codes: ["VL", "LDL", "CVL", "CLDL"]
           }
+        ];
 
-          btn.innerHTML = `
-            <span class="brush-code-pill">${meta.code}</span>
-            <span class="brush-info">
-              <span class="brush-name">${meta.label}</span>
-              <span class="brush-sub">${meta.short}</span>
-            </span>
-          `;
+        groups.forEach((grp) => {
+          const lbl = document.createElement("div");
+          lbl.className = "brush-section-label";
+          lbl.textContent = grp.title;
+          container.appendChild(lbl);
 
-          btn.addEventListener("click", () => {
-            activeBrush = code;
-            renderBrushes();
+          const grid = document.createElement("div");
+          grid.className = "brushes-grid";
+
+          grp.codes.forEach((code) => {
+            const meta = getShiftMeta(code);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "brush-btn" + (activeBrush === code ? " active" : "");
+
+            if (code === "ERASE") {
+              btn.setAttribute("style", "background: #efe8dc; color: #5b5247;");
+            } else {
+              btn.setAttribute("style", getCellVisualStyle(code));
+            }
+
+            btn.innerHTML = `
+              <span class="brush-code-pill">${meta.code}</span>
+              <span class="brush-info">
+                <span class="brush-name">${meta.label}</span>
+                <span class="brush-sub">${meta.short}</span>
+              </span>
+            `;
+
+            btn.addEventListener("click", () => {
+              activeBrush = code;
+              renderBrushes();
+            });
+
+            grid.appendChild(btn);
           });
 
-          container.appendChild(btn);
+          container.appendChild(grid);
         });
       }
 
@@ -1911,28 +2157,28 @@
             <div class="stat-box">
               <div class="stat-box-header">
                 <span>${p1} (${targetPct}%)</span>
-                <span>${stats.albaHours} h</span>
+                <span>${fmtNum(stats.albaHours)} h</span>
               </div>
               <div class="stat-main-val">${stats.albaShifts} turnos</div>
-              <div class="stat-detail">${stats.am} Mañanas · ${stats.at} Tardes</div>
+              <div class="stat-detail">${stats.am} Mañanas · ${stats.at} Tardes · ${stats.vacP1}V / ${stats.ldP1}LD</div>
             </div>
 
             <div class="stat-box">
               <div class="stat-box-header">
                 <span>${p2} (${Math.max(0, 100 - targetPct)}%)</span>
-                <span>${stats.luciaHours} h</span>
+                <span>${fmtNum(stats.luciaHours)} h</span>
               </div>
               <div class="stat-main-val">${stats.luciaShifts} turnos</div>
-              <div class="stat-detail">${stats.lm} Mañanas · ${stats.lt} Tardes</div>
+              <div class="stat-detail">${stats.lm} Mañanas · ${stats.lt} Tardes · ${stats.vacP2}V / ${stats.ldP2}LD</div>
             </div>
 
             <div class="stat-box">
               <div class="stat-box-header">
-                <span>Libres y Festivos</span>
-                <span>Total: ${stats.totalHours} h</span>
+                <span>Servicio y Cupos Restantes</span>
+                <span>Total: ${fmtNum(stats.totalHours)} h</span>
               </div>
-              <div class="stat-main-val">${stats.vac} V · ${stats.ld} LD · ${stats.festivos} F</div>
-              <div class="stat-detail">Saldo anual: ${yearStats.vac.pendientes} V · ${yearStats.ld.pendientes} LD</div>
+              <div class="stat-main-val">${stats.festivos} Festivos</div>
+              <div class="stat-detail">Pend. ${p1}: ${yearStats.vacP1.pendientes}V · ${yearStats.ldP1.pendientes}LD | ${p2}: ${yearStats.vacP2.pendientes}V · ${yearStats.ldP2.pendientes}LD</div>
             </div>
           </div>
         `;
@@ -1946,22 +2192,37 @@
 
         const yStats = computeYearStats(recuentoYear);
         const c = state.settings.colors;
+        const p1 = state.settings.person1Name || "Alba";
+        const p2 = state.settings.person2Name || "Lucía";
 
+        // 4 Tarjetas desplegables de Vacaciones y LD (Alba y Lucía)
         const leaveContainer = document.getElementById("leaveCardsContainer");
         leaveContainer.innerHTML = "";
 
         const leaveConfigs = [
           {
-            key: "V",
-            title: "Vacaciones",
-            color: c.V,
-            data: yStats.vac
+            key: "VA",
+            title: `Vacaciones ${p1}`,
+            color: c.VA,
+            data: yStats.vacP1
           },
           {
-            key: "LD",
-            title: "Libre Disposición (LD)",
-            color: c.LD,
-            data: yStats.ld
+            key: "LDA",
+            title: `Libre Disposición ${p1}`,
+            color: c.LDA,
+            data: yStats.ldP1
+          },
+          {
+            key: "VL",
+            title: `Vacaciones ${p2}`,
+            color: c.VL,
+            data: yStats.vacP2
+          },
+          {
+            key: "LDL",
+            title: `Libre Disposición ${p2}`,
+            color: c.LDL,
+            data: yStats.ldP2
           }
         ];
 
@@ -1984,8 +2245,8 @@
                 <span class="leave-dot" style="background: ${item.color};"></span>
                 <span>${item.title}</span>
               </div>
-              <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">
-                Cupo: ${item.data.quota} · ${isOpen ? "▲ Ocultar" : "▼ Ver fechas"}
+              <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">
+                Cupo: ${item.data.quota} · ${isOpen ? "▲ Ocultar" : "▼ Fechas"}
               </span>
             </div>
             <div class="leave-metrics">
@@ -2031,51 +2292,121 @@
         });
 
         const content = document.getElementById("recuentoContent");
-        const p1 = state.settings.person1Name || "Alba";
-        const p2 = state.settings.person2Name || "Lucía";
         const targetPct = Number(state.settings.targetPct) || 75;
 
         if (recuentoMode === "anual") {
           const t = yStats.totals;
+          const ht = yStats.hoursTracking;
           const pctStr = t.albaPct.toFixed(1).replace(".", ",");
           const barW = Math.min(100, Math.max(0, t.albaPct));
           const isClose = Math.abs(t.deviationShifts) <= 0.5;
+
+          const formatRemText = (rem) => {
+            if (Math.abs(rem) < 0.05) return "Objetivo anual completado exacto";
+            if (rem > 0) return `Faltan ${fmtNum(rem)} h para completar objetivo`;
+            return `Exceso de +${fmtNum(Math.abs(rem))} h sobre objetivo`;
+          };
+
+          const regClarification = ht.includeLeave
+            ? `ℹ️ Criterio activo: horas brutas (suma Vacaciones y LD como horas de turno al objetivo de ${fmtNum(ht.total.baseTarget)} h; editable en Ajustes).`
+            : `ℹ️ Criterio regulación (Estatuto Marco): cómputo sobre horas efectivas trabajadas (V y LD ya descontados del objetivo anual; editable en Ajustes).`;
 
           const rowsHtml = yStats.months.map((m) => {
             const isCurrent = m.year === now.getFullYear() && m.month === now.getMonth();
             const mPct = m.effectiveWorkdays > 0 ? m.albaPct.toFixed(1).replace(".", ",") + "%" : "—";
             const devTxt = m.effectiveWorkdays > 0 ? formatDeviationShort(m.deviationShifts) : "—";
-            let vldCell = `<span style="color: var(--text-soft);">—</span>`;
-            if (m.vac > 0 || m.ld > 0) {
-              const parts = [];
-              if (m.vac > 0) parts.push(`<span class="tag-v">${m.vac}V</span>`);
-              if (m.ld > 0) parts.push(`<span class="tag-ld">${m.ld}LD</span>`);
-              vldCell = `<span class="vld-inline">${parts.join("")}</span>`;
-            }
+
+            const badges = [];
+            if (m.vacP1 > 0) badges.push(`<span class="tag-v" title="Vacaciones ${p1}">${p1[0]}:${m.vacP1}V</span>`);
+            if (m.ldP1 > 0) badges.push(`<span class="tag-ld" title="LD ${p1}">${p1[0]}:${m.ldP1}LD</span>`);
+            if (m.vacP2 > 0) badges.push(`<span class="tag-v" title="Vacaciones ${p2}">${p2[0]}:${m.vacP2}V</span>`);
+            if (m.ldP2 > 0) badges.push(`<span class="tag-ld" title="LD ${p2}">${p2[0]}:${m.ldP2}LD</span>`);
+            const vldCell = badges.length
+              ? `<span class="vld-inline">${badges.join("")}</span>`
+              : `<span style="color: var(--text-soft);">—</span>`;
 
             return `
               <tr class="${isCurrent ? "current-month-row" : ""}" data-open-month="${m.month}">
                 <td><strong>${MONTHS_ES[m.month]}</strong></td>
                 <td>${m.effectiveWorkdays}</td>
-                <td>${m.albaShifts} <span style="color: var(--text-muted); font-size: 11px;">(${m.albaHours}h)</span></td>
-                <td>${m.luciaShifts} <span style="color: var(--text-muted); font-size: 11px;">(${m.luciaHours}h)</span></td>
+                <td>${m.albaShifts} <span style="color: var(--text-muted); font-size: 11px;">(${fmtNum(m.albaHours)}h)</span></td>
+                <td>${m.luciaShifts} <span style="color: var(--text-muted); font-size: 11px;">(${fmtNum(m.luciaHours)}h)</span></td>
                 <td><strong>${mPct}</strong></td>
                 <td>${devTxt}</td>
-                <td>${m.totalHours}h</td>
+                <td>${fmtNum(m.totalHours)}h</td>
                 <td>${vldCell}</td>
               </tr>
             `;
           }).join("");
 
-          let totalVldCell = "—";
-          if (t.vac > 0 || t.ld > 0) {
-            totalVldCell = `<span class="vld-inline"><span class="tag-v">${t.vac}V</span><span class="tag-ld">${t.ld}LD</span></span>`;
-          }
+          const totalBadges = [];
+          if (t.vacP1 > 0) totalBadges.push(`<span class="tag-v">${p1[0]}:${t.vacP1}V</span>`);
+          if (t.ldP1 > 0) totalBadges.push(`<span class="tag-ld">${p1[0]}:${t.ldP1}LD</span>`);
+          if (t.vacP2 > 0) totalBadges.push(`<span class="tag-v">${p2[0]}:${t.vacP2}V</span>`);
+          if (t.ldP2 > 0) totalBadges.push(`<span class="tag-ld">${p2[0]}:${t.ldP2}LD</span>`);
+          const totalVldCell = totalBadges.length
+            ? `<span class="vld-inline">${totalBadges.join("")}</span>`
+            : "—";
 
           content.innerHTML = `
+            <!-- CONTROL DE HORAS ANUALES Y ARRASTRE -->
             <div class="card">
               <div class="card-title-row">
-                <h2 class="card-title">📈 Acumulado Anual ${recuentoYear}</h2>
+                <h2 class="card-title">⏱️ Control de Horas Anuales (${recuentoYear})</h2>
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">Objetivo base + saldo año anterior</span>
+              </div>
+
+              <div class="stats-grid" style="margin-top: 0;">
+                <div class="stat-box">
+                  <div class="stat-box-header">
+                    <span>Horas ${p1}</span>
+                    <span>Obj: ${fmtNum(ht.p1.required)} h</span>
+                  </div>
+                  <div class="stat-main-val">${fmtNum(ht.p1.computable)} h</div>
+                  <div class="stat-detail">
+                    Base ${fmtNum(ht.p1.baseTarget)} h ${ht.p1.carryover !== 0 ? `(${fmtSignedHours(ht.p1.carryover)} ant.)` : ""}
+                  </div>
+                  <div class="stat-detail" style="font-weight: 700; color: #2b654d; margin-top: 4px;">
+                    ${formatRemText(ht.p1.remaining)}
+                  </div>
+                </div>
+
+                <div class="stat-box">
+                  <div class="stat-box-header">
+                    <span>Horas ${p2}</span>
+                    <span>Obj: ${fmtNum(ht.p2.required)} h</span>
+                  </div>
+                  <div class="stat-main-val">${fmtNum(ht.p2.computable)} h</div>
+                  <div class="stat-detail">
+                    Base ${fmtNum(ht.p2.baseTarget)} h ${ht.p2.carryover !== 0 ? `(${fmtSignedHours(ht.p2.carryover)} ant.)` : ""}
+                  </div>
+                  <div class="stat-detail" style="font-weight: 700; color: #96571c; margin-top: 4px;">
+                    ${formatRemText(ht.p2.remaining)}
+                  </div>
+                </div>
+
+                <div class="stat-box">
+                  <div class="stat-box-header">
+                    <span>Horas Totales</span>
+                    <span>Obj: ${fmtNum(ht.total.required)} h</span>
+                  </div>
+                  <div class="stat-main-val">${fmtNum(ht.total.computable)} h</div>
+                  <div class="stat-detail">
+                    ${p1} (${fmtNum(ht.p1.computable)}h) + ${p2} (${fmtNum(ht.p2.computable)}h)
+                  </div>
+                  <div class="stat-detail" style="font-weight: 700; color: var(--text-main); margin-top: 4px;">
+                    ${formatRemText(ht.total.remaining)}
+                  </div>
+                </div>
+              </div>
+
+              <div class="reg-note-pill">${regClarification}</div>
+            </div>
+
+            <!-- REPARTO PORCENTUAL ANUAL -->
+            <div class="card">
+              <div class="card-title-row">
+                <h2 class="card-title">📈 Reparto Anual de Turnos (${recuentoYear})</h2>
                 <span class="dev-badge ${isClose ? "" : "warn"}">${formatDeviation(t.deviationShifts)}</span>
               </div>
 
@@ -2096,23 +2427,24 @@
 
               <div class="stats-grid">
                 <div class="stat-box">
-                  <div class="stat-box-header"><span>${p1} (Anual)</span><span>${t.albaHours} h</span></div>
+                  <div class="stat-box-header"><span>${p1} (Turnos)</span><span>${fmtNum(t.albaHours)} h</span></div>
                   <div class="stat-main-val">${t.albaShifts} turnos</div>
                   <div class="stat-detail">${t.am} Mañanas · ${t.at} Tardes</div>
                 </div>
                 <div class="stat-box">
-                  <div class="stat-box-header"><span>${p2} (Anual)</span><span>${t.luciaHours} h</span></div>
+                  <div class="stat-box-header"><span>${p2} (Turnos)</span><span>${fmtNum(t.luciaHours)} h</span></div>
                   <div class="stat-main-val">${t.luciaShifts} turnos</div>
                   <div class="stat-detail">${t.lm} Mañanas · ${t.lt} Tardes</div>
                 </div>
                 <div class="stat-box">
                   <div class="stat-box-header"><span>Total Servicio</span><span>${t.festivos} Festivos</span></div>
-                  <div class="stat-main-val">${t.totalHours} horas</div>
+                  <div class="stat-main-val">${fmtNum(t.totalHours)} horas</div>
                   <div class="stat-detail">${t.effectiveWorkdays} jornadas cubiertas</div>
                 </div>
               </div>
             </div>
 
+            <!-- TABLA DESGLOSE POR MESES -->
             <div class="card">
               <div class="card-title-row">
                 <h2 class="card-title">🗓️ Desglose por meses (${recuentoYear})</h2>
@@ -2137,11 +2469,11 @@
                     <tr>
                       <td>Total anual</td>
                       <td>${t.effectiveWorkdays}</td>
-                      <td>${t.albaShifts} (${t.albaHours}h)</td>
-                      <td>${t.luciaShifts} (${t.luciaHours}h)</td>
+                      <td>${t.albaShifts} (${fmtNum(t.albaHours)}h)</td>
+                      <td>${t.luciaShifts} (${fmtNum(t.luciaHours)}h)</td>
                       <td>${t.effectiveWorkdays > 0 ? pctStr + "%" : "—"}</td>
                       <td>${t.effectiveWorkdays > 0 ? formatDeviationShort(t.deviationShifts) : "—"}</td>
-                      <td>${t.totalHours}h</td>
+                      <td>${fmtNum(t.totalHours)}h</td>
                       <td>${totalVldCell}</td>
                     </tr>
                   </tfoot>
@@ -2158,6 +2490,7 @@
             });
           });
         } else {
+          // VISIÓN MENSUAL
           const m = yStats.months[recuentoMonth];
           const pctStr = m.albaPct.toFixed(1).replace(".", ",");
           const barW = Math.min(100, Math.max(0, m.albaPct));
@@ -2197,19 +2530,19 @@
 
               <div class="stats-grid">
                 <div class="stat-box">
-                  <div class="stat-box-header"><span>${p1}</span><span>${m.albaHours} horas</span></div>
+                  <div class="stat-box-header"><span>${p1}</span><span>${fmtNum(m.albaHours)} horas</span></div>
                   <div class="stat-main-val">${m.albaShifts} turnos</div>
-                  <div class="stat-detail">${m.am} Mañanas · ${m.at} Tardes</div>
+                  <div class="stat-detail">${m.am} Mañanas · ${m.at} Tardes · ${m.vacP1}V / ${m.ldP1}LD</div>
                 </div>
                 <div class="stat-box">
-                  <div class="stat-box-header"><span>${p2}</span><span>${m.luciaHours} horas</span></div>
+                  <div class="stat-box-header"><span>${p2}</span><span>${fmtNum(m.luciaHours)} horas</span></div>
                   <div class="stat-main-val">${m.luciaShifts} turnos</div>
-                  <div class="stat-detail">${m.lm} Mañanas · ${m.lt} Tardes</div>
+                  <div class="stat-detail">${m.lm} Mañanas · ${m.lt} Tardes · ${m.vacP2}V / ${m.ldP2}LD</div>
                 </div>
                 <div class="stat-box">
-                  <div class="stat-box-header"><span>Ausencias y Festivos</span><span>Total: ${m.totalHours} h</span></div>
-                  <div class="stat-main-val">${m.vac} V · ${m.ld} LD · ${m.festivos} F</div>
-                  <div class="stat-detail">No computan en el ${targetPct}%</div>
+                  <div class="stat-box-header"><span>Servicio del Mes</span><span>${m.festivos} Festivos</span></div>
+                  <div class="stat-main-val">${fmtNum(m.totalHours)} horas</div>
+                  <div class="stat-detail">Ausencias no computan en el ${targetPct}%</div>
                 </div>
               </div>
             </div>
@@ -2232,20 +2565,45 @@
 
       // RENDER AJUSTES
       function renderAjustes() {
-        document.getElementById("cfgPerson1Name").value = state.settings.person1Name || "Alba";
-        document.getElementById("cfgPerson2Name").value = state.settings.person2Name || "Lucía";
+        const p1 = state.settings.person1Name || "Alba";
+        const p2 = state.settings.person2Name || "Lucía";
+
+        document.getElementById("cfgPerson1Name").value = p1;
+        document.getElementById("cfgPerson2Name").value = p2;
         document.getElementById("cfgTargetPct").value = state.settings.targetPct ?? 75;
         document.getElementById("cfgShiftHours").value = state.settings.shiftHours ?? 7;
 
+        // Jornada anual y saldo año anterior
+        document.getElementById("cfgHoursYear").textContent = currentYear;
+        document.getElementById("lblTargetHoursP1").textContent = `Horas totales anuales ${p1} (objetivo)`;
+        document.getElementById("lblCarryoverP1").textContent = `Horas arrastradas año anterior ${p1}`;
+        document.getElementById("lblTargetHoursP2").textContent = `Horas totales anuales ${p2} (objetivo)`;
+        document.getElementById("lblCarryoverP2").textContent = `Horas arrastradas año anterior ${p2}`;
+
+        const hCfg = getYearAnnualHoursConfig(currentYear);
+        document.getElementById("cfgTargetHoursP1").value = hCfg.targetP1;
+        document.getElementById("cfgCarryoverP1").value = hCfg.carryoverP1;
+        document.getElementById("cfgTargetHoursP2").value = hCfg.targetP2;
+        document.getElementById("cfgCarryoverP2").value = hCfg.carryoverP2;
+        document.getElementById("cfgIncludeLeaveInHours").value = String(Boolean(state.settings.includeLeaveInHours));
+
+        // Cupos anuales separados Alba / Lucía
         document.getElementById("cfgQuotaYear").textContent = currentYear;
-        const q = (state.settings.quotas && state.settings.quotas[currentYear]) || { vac: 23, ld: 6 };
-        document.getElementById("cfgVacQuota").value = q.vac ?? 23;
-        document.getElementById("cfgLdQuota").value = q.ld ?? 6;
+        document.getElementById("lblVacQuotaP1").textContent = `Días de Vacaciones ${p1}`;
+        document.getElementById("lblLdQuotaP1").textContent = `Días de Libre Disposición (LD) ${p1}`;
+        document.getElementById("lblVacQuotaP2").textContent = `Días de Vacaciones ${p2}`;
+        document.getElementById("lblLdQuotaP2").textContent = `Días de Libre Disposición (LD) ${p2}`;
+
+        const q = getYearQuotas(currentYear);
+        document.getElementById("cfgVacQuotaP1").value = q.vacP1;
+        document.getElementById("cfgLdQuotaP1").value = q.ldP1;
+        document.getElementById("cfgVacQuotaP2").value = q.vacP2;
+        document.getElementById("cfgLdQuotaP2").value = q.ldP2;
 
         document.getElementById("cfgPinEnabled").value = String(state.settings.pinEnabled !== false);
         document.getElementById("cfgPinCode").value = state.settings.pinCode || "1234";
 
-        const colorKeys = ["AM", "AT", "LM", "LT", "F", "V", "LD"];
+        const colorKeys = ["AM", "AT", "LM", "LT", "F", "VA", "LDA", "VL", "LDL"];
         const colorsGrid = document.getElementById("colorsConfigGrid");
         colorsGrid.innerHTML = "";
 
@@ -2406,6 +2764,20 @@
       });
 
       // LISTENERS DE AJUSTES
+      function ensureYearAnnualHours(yr) {
+        if (!state.settings.annualHours) state.settings.annualHours = {};
+        if (!state.settings.annualHours[yr]) {
+          state.settings.annualHours[yr] = getYearAnnualHoursConfig(yr);
+        }
+      }
+
+      function ensureYearQuotas(yr) {
+        if (!state.settings.quotas) state.settings.quotas = {};
+        if (!state.settings.quotas[yr]) {
+          state.settings.quotas[yr] = getYearQuotas(yr);
+        }
+      }
+
       document.getElementById("cfgPerson1Name").addEventListener("change", (e) => {
         state.settings.person1Name = e.target.value.trim() || "Alba";
         commitStateChange();
@@ -2423,18 +2795,53 @@
         state.settings.shiftHours = Math.max(0.5, Number(e.target.value) || 7);
         commitStateChange();
       });
-      document.getElementById("cfgVacQuota").addEventListener("change", (e) => {
-        if (!state.settings.quotas) state.settings.quotas = {};
-        if (!state.settings.quotas[currentYear]) state.settings.quotas[currentYear] = { vac: 23, ld: 6 };
-        state.settings.quotas[currentYear].vac = Math.max(0, Number(e.target.value) || 0);
+
+      document.getElementById("cfgTargetHoursP1").addEventListener("change", (e) => {
+        ensureYearAnnualHours(currentYear);
+        state.settings.annualHours[currentYear].targetP1 = Math.max(0, Number(e.target.value) || 0);
         commitStateChange();
       });
-      document.getElementById("cfgLdQuota").addEventListener("change", (e) => {
-        if (!state.settings.quotas) state.settings.quotas = {};
-        if (!state.settings.quotas[currentYear]) state.settings.quotas[currentYear] = { vac: 23, ld: 6 };
-        state.settings.quotas[currentYear].ld = Math.max(0, Number(e.target.value) || 0);
+      document.getElementById("cfgCarryoverP1").addEventListener("change", (e) => {
+        ensureYearAnnualHours(currentYear);
+        state.settings.annualHours[currentYear].carryoverP1 = Number(e.target.value) || 0;
         commitStateChange();
       });
+      document.getElementById("cfgTargetHoursP2").addEventListener("change", (e) => {
+        ensureYearAnnualHours(currentYear);
+        state.settings.annualHours[currentYear].targetP2 = Math.max(0, Number(e.target.value) || 0);
+        commitStateChange();
+      });
+      document.getElementById("cfgCarryoverP2").addEventListener("change", (e) => {
+        ensureYearAnnualHours(currentYear);
+        state.settings.annualHours[currentYear].carryoverP2 = Number(e.target.value) || 0;
+        commitStateChange();
+      });
+      document.getElementById("cfgIncludeLeaveInHours").addEventListener("change", (e) => {
+        state.settings.includeLeaveInHours = e.target.value === "true";
+        commitStateChange();
+      });
+
+      document.getElementById("cfgVacQuotaP1").addEventListener("change", (e) => {
+        ensureYearQuotas(currentYear);
+        state.settings.quotas[currentYear].vacP1 = Math.max(0, Number(e.target.value) || 0);
+        commitStateChange();
+      });
+      document.getElementById("cfgLdQuotaP1").addEventListener("change", (e) => {
+        ensureYearQuotas(currentYear);
+        state.settings.quotas[currentYear].ldP1 = Math.max(0, Number(e.target.value) || 0);
+        commitStateChange();
+      });
+      document.getElementById("cfgVacQuotaP2").addEventListener("change", (e) => {
+        ensureYearQuotas(currentYear);
+        state.settings.quotas[currentYear].vacP2 = Math.max(0, Number(e.target.value) || 0);
+        commitStateChange();
+      });
+      document.getElementById("cfgLdQuotaP2").addEventListener("change", (e) => {
+        ensureYearQuotas(currentYear);
+        state.settings.quotas[currentYear].ldP2 = Math.max(0, Number(e.target.value) || 0);
+        commitStateChange();
+      });
+
       document.getElementById("resetColorsBtn").addEventListener("click", () => {
         state.settings.colors = { ...DEFAULT_COLORS };
         commitStateChange();
@@ -2478,14 +2885,7 @@
           try {
             const imported = JSON.parse(ev.target.result);
             if (imported && imported.shifts) {
-              state = {
-                ...structuredClone(DEFAULT_STATE),
-                ...imported,
-                settings: {
-                  ...structuredClone(DEFAULT_STATE.settings),
-                  ...(imported.settings || {})
-                }
-              };
+              state = migrateAndNormalizeState(imported);
               commitStateChange();
               showToast("Copia de seguridad restaurada");
             }

@@ -14,1105 +14,9 @@
   <title>Turnos Alba - Gestión</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-page: #f3ede2;
-      --bg-page-2: #ebe2d3;
-      --bg-card: #fcf9f3;
-      --bg-card-soft: #f6f0e6;
-      --bg-header: rgba(247, 241, 231, 0.94);
-      --border-soft: #e2d7c5;
-      --border-strong: #cfc0a8;
-      --text-main: #2d2923;
-      --text-muted: #6e6559;
-      --text-soft: #968b7c;
-      --accent-sage: #3f7d63;
-      --accent-sage-soft: #e3efe9;
-      --accent-terra: #c86446;
-      --accent-terra-soft: #f9e8e2;
-      --shadow-card: 0 8px 24px -10px rgba(72, 58, 38, 0.12), 0 2px 6px -2px rgba(72, 58, 38, 0.06);
-      --shadow-soft: 0 3px 10px -3px rgba(72, 58, 38, 0.08);
-    }
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css" />
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(180deg, var(--bg-page) 0%, var(--bg-page-2) 100%);
-      color: var(--text-main);
-      min-height: 100vh;
-      line-height: 1.45;
-    }
-
-    /* CABECERA FIJA SUPERIOR */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--bg-header);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-strong);
-      box-shadow: 0 4px 18px -8px rgba(65, 51, 32, 0.14);
-    }
-
-    .header-accent-bar {
-      height: 4px;
-      background: linear-gradient(90deg, #4ea685 0%, #3f7d63 45%, #e59a4c 75%, #cf6a4c 100%);
-    }
-
-    .header-inner {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 10px 14px 12px;
-    }
-
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #4ea685, #2f7a78);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 10px -2px rgba(47, 122, 120, 0.35);
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text-main);
-      letter-spacing: -0.02em;
-      margin: 0;
-      line-height: 1.15;
-    }
-
-    .brand-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .sync-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-card);
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .sync-pill:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .sync-pill.synced {
-      background: #e5f3ec;
-      border-color: #b8dcc9;
-      color: #26634b;
-    }
-
-    .sync-pill.syncing {
-      background: #fdf3e1;
-      border-color: #ebd09e;
-      color: #8a5c18;
-    }
-
-    .sync-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #968b7c;
-    }
-
-    .sync-pill.synced .sync-dot {
-      background: #2f9e6e;
-      box-shadow: 0 0 0 3px rgba(47, 158, 110, 0.18);
-    }
-
-    .sync-pill.syncing .sync-dot {
-      background: #d98a2b;
-      animation: pulse 1s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
-
-    .icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-card);
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 14px;
-      transition: all 0.15s ease;
-    }
-
-    .icon-btn:hover {
-      background: var(--bg-card-soft);
-      color: var(--text-main);
-    }
-
-    /* PESTAÑAS SEGMENTADAS */
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: #e7decb;
-      padding: 4px;
-      border-radius: 14px;
-      border: 1px solid #d9ccb6;
-    }
-
-    .nav-tab {
-      border: none;
-      background: transparent;
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.18s ease;
-    }
-
-    .nav-tab.active {
-      background: var(--bg-card);
-      color: #295c47;
-      box-shadow: 0 3px 10px -2px rgba(55, 44, 28, 0.14);
-    }
-
-    /* CONTENEDOR PRINCIPAL */
-    .main-container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 14px 12px 42px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: var(--shadow-card);
-      margin-bottom: 14px;
-    }
-
-    .card-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-main);
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    /* BOTONES */
-    .btn {
-      border: 1px solid var(--border-soft);
-      background: var(--bg-card-soft);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 11px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    .btn:hover {
-      background: #ede4d4;
-      border-color: var(--border-strong);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #479374, #336f57);
-      border-color: #2e654f;
-      color: #fff;
-      box-shadow: 0 4px 12px -3px rgba(51, 111, 87, 0.38);
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #3e8568, #2b604b);
-      border-color: #265442;
-      color: #fff;
-    }
-
-    .btn-danger-soft {
-      background: #faece8;
-      border-color: #ecc9bf;
-      color: #a6432a;
-    }
-
-    .btn-danger-soft:hover {
-      background: #f5ddd6;
-    }
-
-    /* CALENDARIO */
-    .cal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .month-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .month-label {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text-main);
-      min-width: 158px;
-      text-align: center;
-      text-transform: capitalize;
-      letter-spacing: -0.02em;
-    }
-
-    .nav-arrow {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-card-soft);
-      color: var(--text-main);
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-    }
-
-    .nav-arrow:hover {
-      background: #e9dfd0;
-    }
-
-    .cal-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .weekdays-row {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-bottom: 6px;
-      text-align: center;
-    }
-
-    .weekday-name {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      padding: 4px 0;
-    }
-
-    .weekday-name.wknd {
-      color: #b86c56;
-    }
-
-    .calendar-swipe-area {
-      touch-action: pan-y;
-      user-select: none;
-      overflow: hidden;
-      border-radius: 16px;
-    }
-
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      transition: transform 0.22s ease, opacity 0.22s ease;
-    }
-
-    .calendar-grid.slide-left {
-      transform: translateX(-18px);
-      opacity: 0.45;
-    }
-
-    .calendar-grid.slide-right {
-      transform: translateX(18px);
-      opacity: 0.45;
-    }
-
-    .day-cell {
-      aspect-ratio: 1 / 1.04;
-      min-height: 54px;
-      border-radius: 16px;
-      border: 1.5px solid #e6dccb;
-      background: #f8f3ea;
-      padding: 6px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-
-    .day-cell:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 10px -3px rgba(60, 48, 30, 0.14);
-    }
-
-    .day-cell:active {
-      transform: scale(0.95);
-    }
-
-    .day-cell.empty {
-      background: transparent;
-      border-color: transparent;
-      cursor: default;
-      pointer-events: none;
-    }
-
-    .day-cell.weekend:not(.has-shift) {
-      background: #efe7d8;
-      border-color: #e2d6c1;
-    }
-
-    .day-cell.today {
-      box-shadow: 0 0 0 2.5px #3f7d63;
-    }
-
-    .day-num {
-      font-size: 12px;
-      font-weight: 800;
-      line-height: 1;
-      align-self: flex-start;
-      padding-left: 3px;
-      opacity: 0.88;
-    }
-
-    .day-code {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      margin-bottom: 2px;
-      text-align: center;
-    }
-
-    .swipe-hint {
-      text-align: center;
-      font-size: 11px;
-      color: var(--text-soft);
-      margin-top: 8px;
-    }
-
-    /* PINCELES AGRUPADOS */
-    .brush-section-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin: 10px 0 6px;
-    }
-
-    .brush-section-label:first-of-type {
-      margin-top: 2px;
-    }
-
-    .brushes-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-    }
-
-    @media (max-width: 680px) {
-      .brushes-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .day-cell {
-        min-height: 48px;
-        border-radius: 13px;
-        padding: 5px 2px;
-      }
-      .day-code {
-        font-size: 11.5px;
-      }
-    }
-
-    .brush-btn {
-      border-radius: 13px;
-      border: 2px solid transparent;
-      padding: 7px 8px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      text-align: left;
-      font-family: inherit;
-      transition: all 0.15s ease;
-      position: relative;
-    }
-
-    .brush-btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .brush-btn.active {
-      border-color: #2d2923;
-      box-shadow: 0 5px 14px -4px rgba(45, 41, 35, 0.28);
-      transform: translateY(-1px);
-    }
-
-    .brush-code-pill {
-      font-size: 11px;
-      font-weight: 800;
-      min-width: 36px;
-      text-align: center;
-      padding: 3px 4px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.48);
-      flex-shrink: 0;
-    }
-
-    .brush-info {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .brush-name {
-      font-size: 11.5px;
-      font-weight: 800;
-      line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brush-sub {
-      font-size: 10px;
-      opacity: 0.82;
-      font-weight: 600;
-    }
-
-    /* BARRA DE PROGRESO OBJETIVO */
-    .progress-wrap {
-      margin: 12px 0;
-    }
-
-    .progress-labels {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 6px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .big-pct {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: #2b654d;
-    }
-
-    .dev-badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #e6f2ec;
-      color: #266048;
-      border: 1px solid #c3dfd1;
-    }
-
-    .dev-badge.warn {
-      background: #fdf1e4;
-      color: #96571c;
-      border-color: #edd2b4;
-    }
-
-    .progress-track {
-      height: 14px;
-      background: #e8decb;
-      border-radius: 999px;
-      position: relative;
-      overflow: visible;
-      border: 1px solid #d8cab3;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #56b38f, #33775b);
-      transition: width 0.35s ease;
-      max-width: 100%;
-    }
-
-    .target-marker {
-      position: absolute;
-      top: -5px;
-      bottom: -5px;
-      width: 3px;
-      background: #c86446;
-      border-radius: 3px;
-      z-index: 2;
-    }
-
-    .target-tag {
-      position: absolute;
-      top: -20px;
-      transform: translateX(-50%);
-      font-size: 10px;
-      font-weight: 800;
-      color: #b35235;
-      white-space: nowrap;
-    }
-
-    /* GRID DE ESTADÍSTICAS */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    @media (max-width: 640px) {
-      .stats-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .stat-box {
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 12px;
-    }
-
-    .stat-box-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .stat-main-val {
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--text-main);
-      letter-spacing: -0.02em;
-    }
-
-    .stat-detail {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 3px;
-      font-weight: 500;
-    }
-
-    .reg-note-pill {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: #f2ebe0;
-      border: 1px solid #dfd3bf;
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    /* TARJETAS DESPLEGABLES VACACIONES / LD (4 TARJETAS: ALBA Y LUCÍA) */
-    .leave-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 640px) {
-      .leave-cards-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .leave-card {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-soft);
-      border-radius: 20px;
-      padding: 13px 15px;
-      box-shadow: var(--shadow-soft);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .leave-card:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .leave-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      gap: 6px;
-    }
-
-    .leave-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .leave-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 4px;
-      flex-shrink: 0;
-    }
-
-    .leave-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      text-align: center;
-    }
-
-    .leave-metric-pill {
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 7px 4px;
-    }
-
-    .leave-metric-num {
-      font-size: 17px;
-      font-weight: 800;
-      display: block;
-      line-height: 1.1;
-    }
-
-    .leave-metric-lbl {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .leave-dropdown {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border-strong);
-      cursor: default;
-    }
-
-    .date-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-      margin-bottom: 10px;
-    }
-
-    .date-chip {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 9px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-card-soft);
-      color: var(--text-main);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .date-chip:hover {
-      background: #e9dfd0;
-    }
-
-    .date-chip.previsto {
-      background: #eef5fc;
-      border-color: #bfd8f0;
-      color: #255b8a;
-    }
-
-    /* TABLA DESGLOSE POR MESES */
-    .table-scroll {
-      overflow-x: auto;
-      border-radius: 14px;
-      border: 1px solid var(--border-soft);
-    }
-
-    table.summary-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      min-width: 600px;
-    }
-
-    table.summary-table th {
-      background: #efe7d8;
-      color: var(--text-muted);
-      font-weight: 800;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      padding: 9px 8px;
-      text-align: center;
-      border-bottom: 1px solid var(--border-strong);
-      white-space: nowrap;
-    }
-
-    table.summary-table th:first-child,
-    table.summary-table td:first-child {
-      text-align: left;
-      padding-left: 12px;
-      position: sticky;
-      left: 0;
-      background: inherit;
-      z-index: 1;
-    }
-
-    table.summary-table tbody tr {
-      background: var(--bg-card);
-      border-bottom: 1px solid #ece3d4;
-      cursor: pointer;
-      transition: background 0.12s ease;
-    }
-
-    table.summary-table tbody tr:nth-child(even) {
-      background: #f9f4eb;
-    }
-
-    table.summary-table tbody tr:hover {
-      background: #f0e7d8;
-    }
-
-    table.summary-table tbody tr.current-month-row {
-      background: #e8f3ed;
-      font-weight: 700;
-    }
-
-    table.summary-table td {
-      padding: 8px 8px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    table.summary-table tfoot tr {
-      background: #e6decb;
-      font-weight: 800;
-      border-top: 2px solid var(--border-strong);
-      color: var(--text-main);
-    }
-
-    table.summary-table tfoot td {
-      padding: 10px 8px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .vld-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-
-    .tag-v {
-      background: #e1f0fa;
-      color: #21618c;
-      border: 1px solid #b8d8ee;
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 800;
-    }
-
-    .tag-ld {
-      background: #efe7fa;
-      color: #5b3896;
-      border: 1px solid #d3c0ef;
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 800;
-    }
-
-    /* SELECTOR MENSUAL EN RECUENTO */
-    .month-pills-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 520px) {
-      .month-pills-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .month-pill {
-      padding: 7px 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-card-soft);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-
-    .month-pill.active {
-      background: #3f7d63;
-      border-color: #326650;
-      color: #fff;
-    }
-
-    /* AJUSTES Y FORMULARIOS */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    @media (max-width: 600px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .field-hint {
-      font-size: 11px;
-      color: var(--text-soft);
-      line-height: 1.3;
-    }
-
-    .field-input {
-      padding: 9px 11px;
-      border-radius: 11px;
-      border: 1.5px solid var(--border-soft);
-      background: #fffdf9;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .field-input:focus {
-      outline: none;
-      border-color: #3f7d63;
-    }
-
-    .color-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border-soft);
-      gap: 10px;
-    }
-
-    input[type="color"] {
-      width: 36px;
-      height: 30px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    /* PANTALLA PIN */
-    .pin-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: linear-gradient(160deg, #efe7d8 0%, #e1d5c0 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .pin-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 26px;
-      padding: 26px 22px;
-      width: 100%;
-      max-width: 340px;
-      text-align: center;
-      box-shadow: 0 20px 45px -15px rgba(55, 42, 24, 0.25);
-    }
-
-    .pin-dots {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      margin: 18px 0;
-    }
-
-    .pin-dot {
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      border: 2px solid #968b7c;
-      background: transparent;
-      transition: all 0.15s ease;
-    }
-
-    .pin-dot.filled {
-      background: #3f7d63;
-      border-color: #3f7d63;
-      transform: scale(1.12);
-    }
-
-    .pin-pad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .pin-key {
-      height: 52px;
-      border-radius: 15px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-card-soft);
-      font-family: inherit;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text-main);
-      cursor: pointer;
-      transition: all 0.12s ease;
-    }
-
-    .pin-key:active {
-      background: #dfd3be;
-      transform: scale(0.95);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: #2d2923;
-      color: #fcf9f3;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
-      z-index: 90;
-      opacity: 0;
-      transition: all 0.25s ease;
-      pointer-events: none;
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-
-    .hidden { display: none !important; }
-  </style>
 </head>
 <body>
 
@@ -1142,6 +46,27 @@
       </div>
       <div id="pinError" style="font-size: 12px; color: #b94429; font-weight: 700; min-height: 18px;"></div>
       <div class="pin-pad" id="pinPad"></div>
+    </div>
+  </div>
+
+
+  <!-- MODAL CAMBIO OBLIGATORIO DE CONTRASEÑA DE LUCÍA -->
+  <div id="forceChangeLuciaPinModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 800;">Cambiar contraseña inicial</h3>
+      <p style="margin: 0 0 14px; font-size: 12.5px; color: var(--text-muted);">
+        Es tu primer acceso con <strong>1234</strong>. Por seguridad, elige una nueva contraseña de 4 dígitos para Lucía.
+      </p>
+      <div class="field-group" style="margin-bottom: 10px;">
+        <label class="field-label">Nueva contraseña (4 dígitos)</label>
+        <input type="password" class="field-input" id="newLuciaPinInput" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="Ej. 4821" />
+      </div>
+      <div class="field-group" style="margin-bottom: 10px;">
+        <label class="field-label">Repetir nueva contraseña</label>
+        <input type="password" class="field-input" id="confirmLuciaPinInput" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="Repite los 4 dígitos" />
+      </div>
+      <div id="forceChangePinError" style="font-size: 12px; color: #b94429; font-weight: 700; min-height: 18px; margin-bottom: 8px;"></div>
+      <button class="btn btn-primary" id="saveNewLuciaPinBtn" style="width: 100%;">Guardar nueva contraseña</button>
     </div>
   </div>
 
@@ -1175,7 +100,8 @@
             <span class="sync-dot"></span>
             <span id="syncText">Local</span>
           </button>
-          <button id="lockBtn" class="icon-btn" title="Bloquear con PIN">🔒</button>
+          <span id="roleBadge" class="role-badge">Alba</span>
+          <button id="lockBtn" class="icon-btn" title="Cambiar de usuario / Bloquear">🔒</button>
         </div>
       </div>
 
@@ -1286,7 +212,16 @@
 
       <div class="card">
         <div class="card-title-row">
-          <h2 class="card-title">⏱️ Jornada Anual y Saldo Año Anterior (<span id="cfgHoursYear">2026</span>)</h2>
+          <h2 class="card-title">⏱️ Jornada Anual y Saldo Año Anterior</h2>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label for="cfgYearSelect" class="field-label" style="margin:0;">Año:</label>
+            <select id="cfgYearSelect" class="field-input" style="padding:5px 9px;font-size:12.5px;width:auto;">
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
         </div>
         <div class="form-grid">
           <div class="field-group">
@@ -1343,6 +278,29 @@
         </div>
       </div>
 
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">🗓️ Regla de Turno Habitual por Día</h2>
+        </div>
+        <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 0;">
+          Por defecto, L/X/J/V son de Mañana (A.M.) y Martes de Tarde (A.T.). Si pintas un turno distinto, se avisa como excepción y puedes permitir o mantener la regla.
+        </p>
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label">Comportamiento al pintar un turno distinto al habitual</label>
+            <select class="field-input" id="cfgHabitMode">
+              <option value="warn">Avisar y marcar excepción (permitiendo el cambio)</option>
+              <option value="enforce">Corregir al turno habitual salvo que actives "Excepción"</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Excepción puntual activa para el próximo toque</label>
+            <button type="button" class="btn" id="toggleExceptionBtn">Activar excepción puntual</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title-row">
           <h2 class="card-title">🎨 Colores de los Turnos y Ausencias</h2>
@@ -1363,6 +321,18 @@
               <option value="false">Desactivado</option>
             </select>
           </div>
+
+        <div class="form-grid" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border-strong);">
+          <div class="field-group">
+            <label class="field-label">Contraseña actual de Lucía</label>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span id="luciaPinStatusLabel" class="role-badge lucia">Personalizada</span>
+              <button class="btn btn-danger-soft" type="button" id="resetLuciaPinBtn">🔄 Resetear contraseña de Lucía (1234)</button>
+            </div>
+            <span class="field-hint">Si Lucía olvida su contraseña, resetea a 1234; al volver a entrar se le pedirá cambiarla.</span>
+          </div>
+        </div>
+
           <div class="field-group">
             <label class="field-label">Código PIN (4 dígitos)</label>
             <input type="text" class="field-input" id="cfgPinCode" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" />
@@ -1381,6 +351,8 @@
           <button class="btn btn-primary hidden" id="installSettingsBtn">📲 Instalar app en este dispositivo</button>
           <button class="btn btn-primary" id="forceSyncNowBtn">🔄 Sincronizar ahora</button>
           <button class="btn" id="exportJsonBtn">⬇️ Exportar JSON</button>
+          <button class="btn" id="exportCsvBtn">📊 Exportar CSV</button>
+          <button class="btn" id="copyWhatsappBtn">💬 Copiar resumen</button>
           <label class="btn" style="cursor: pointer;">
             ⬆️ Importar JSON
             <input type="file" id="importJsonInput" accept=".json" class="hidden" />
@@ -1461,6 +433,8 @@
           includeLeaveInHours: false, // Regulación Estatuto Marco: horas efectivas
           pinEnabled: true,
           pinCode: "1234",
+          luciaPinCode: "1234",
+          luciaMustChangePin: true,
           colors: { ...DEFAULT_COLORS },
           annualHours: {
             2025: { targetP1: 1150, carryoverP1: 0, targetP2: 383, carryoverP2: 0 },
@@ -1478,6 +452,7 @@
 
       const STORAGE_KEY = "turnos_alba_state_v1";
       const UNLOCK_SESSION_KEY = "turnos_alba_unlocked_session";
+      const ROLE_SESSION_KEY = "turnos_alba_role_session";
 
       function migrateAndNormalizeState(rawObj) {
         const base = structuredClone(DEFAULT_STATE);
@@ -1535,6 +510,10 @@
           }
         });
 
+        if (!merged.settings.luciaPinCode) merged.settings.luciaPinCode = "1234";
+        if (merged.settings.luciaMustChangePin === undefined) {
+          merged.settings.luciaMustChangePin = merged.settings.luciaPinCode === "1234";
+        }
         return merged;
       }
 
@@ -1558,6 +537,34 @@
       let activeBrush = "AM";
       let openLeaveDrawer = null; // "VA" | "LDA" | "VL" | "LDL" | null
       let pinBuffer = "";
+      let activeRole = sessionStorage.getItem(ROLE_SESSION_KEY) || "alba";
+
+      function isLucia() {
+        return activeRole === "lucia";
+      }
+
+      function isLuciaEditableShift(code) {
+        return code === "LM" || code === "LT" || code === "VL" || code === "LDL" || code === "CVL" || code === "CLDL";
+      }
+
+      function applyRoleUI() {
+        const p1 = state.settings.person1Name || "Alba";
+        const p2 = state.settings.person2Name || "Lucía";
+        const badge = document.getElementById("roleBadge");
+        if (badge) {
+          badge.textContent = isLucia() ? p2 : p1;
+          badge.className = "role-badge" + (isLucia() ? " lucia" : "");
+        }
+        const ajustesTab = document.querySelector('.nav-tab[data-tab="ajustes"]');
+        if (ajustesTab) ajustesTab.classList.toggle("hidden", isLucia());
+        const autoFillBtn = document.getElementById("autoFillBtn");
+        const clearMonthBtn = document.getElementById("clearMonthBtn");
+        if (autoFillBtn) autoFillBtn.classList.toggle("hidden", isLucia());
+        if (clearMonthBtn) clearMonthBtn.classList.toggle("hidden", isLucia());
+        if (isLucia() && !document.getElementById("tab-ajustes").classList.contains("hidden")) {
+          switchTab("calendario");
+        }
+      }
 
       function saveLocalState() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1979,9 +986,10 @@
         document.title = appTitle;
         document.getElementById("headerTitle").textContent = appTitle;
         document.getElementById("pinScreenTitle").textContent = appTitle;
-        document.getElementById("headerSubtitle").textContent = pct2 > 0
-          ? `${p1} (${pct1}%) · ${p2} (${pct2}%)`
-          : `${p1} (${pct1}%)`;
+        document.getElementById("headerSubtitle").textContent = isLucia()
+          ? `Vista de ${p2} · Calendario compartido y tus recuentos`
+          : (pct2 > 0 ? `${p1} (${pct1}%) · ${p2} (${pct2}%)` : `${p1} (${pct1}%)`);
+        applyRoleUI();
       }
 
       // RENDER CALENDARIO + PINCELES + RESUMEN MENSUAL
@@ -2032,6 +1040,34 @@
 
           cell.addEventListener("click", () => {
             if (isSwiping) return;
+            const existing = state.shifts[dateKey];
+            if (isLucia()) {
+              if (activeBrush === "ERASE") {
+                if (!existing) return;
+                if (!isLuciaEditableShift(existing)) {
+                  showToast("Solo puedes quitar tus propios días");
+                  return;
+                }
+                delete state.shifts[dateKey];
+                commitStateChange();
+                return;
+              }
+              if (!isLuciaEditableShift(activeBrush)) {
+                showToast("Solo puedes añadir o modificar tus propios días");
+                return;
+              }
+              if (existing && !isLuciaEditableShift(existing)) {
+                showToast("No puedes modificar los días de Alba");
+                return;
+              }
+              if (existing === activeBrush) {
+                delete state.shifts[dateKey];
+              } else {
+                state.shifts[dateKey] = activeBrush;
+              }
+              commitStateChange();
+              return;
+            }
             if (activeBrush === "ERASE") {
               if (state.shifts[dateKey]) {
                 delete state.shifts[dateKey];
@@ -2065,20 +1101,19 @@
           document.getElementById("activeBrushLabel").textContent = `${activeMeta.label} (${activeMeta.code})`;
         }
 
-        const groups = [
-          {
-            title: "Turnos de trabajo y festivos",
-            codes: ["AM", "AT", "LM", "LT", "F", "ERASE"]
-          },
-          {
-            title: `Vacaciones, LD y Cierres · ${p1}`,
-            codes: ["VA", "LDA", "CVA", "CLDA"]
-          },
-          {
-            title: `Vacaciones, LD y Cierres · ${p2}`,
-            codes: ["VL", "LDL", "CVL", "CLDL"]
-          }
-        ];
+        const groups = isLucia()
+          ? [
+              { title: `Tus turnos (${p2}) y borrar`, codes: ["LM", "LT", "ERASE"] },
+              { title: `Tus vacaciones, LD y cierres · ${p2}`, codes: ["VL", "LDL", "CVL", "CLDL"] }
+            ]
+          : [
+              { title: "Turnos de trabajo y festivos", codes: ["AM", "AT", "LM", "LT", "F", "ERASE"] },
+              { title: `Vacaciones, LD y Cierres · ${p1}`, codes: ["VA", "LDA", "CVA", "CLDA"] },
+              { title: `Vacaciones, LD y Cierres · ${p2}`, codes: ["VL", "LDL", "CVL", "CLDL"] }
+            ];
+        if (isLucia() && !isLuciaEditableShift(activeBrush) && activeBrush !== "ERASE") {
+          activeBrush = "LM";
+        }
 
         groups.forEach((grp) => {
           const lbl = document.createElement("div");
@@ -2132,6 +1167,32 @@
         const isClose = Math.abs(stats.deviationShifts) <= 0.5;
 
         const card = document.getElementById("monthlySummaryCard");
+        if (isLucia()) {
+          card.innerHTML = `
+            <div class="card-title-row">
+              <h2 class="card-title">📋 Tu resumen de ${MONTHS_ES[currentMonth]} ${currentYear}</h2>
+              <span class="role-badge lucia">Vista ${p2}</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-box-header"><span>Tus turnos (${p2})</span><span>${fmtNum(stats.luciaHours)} h</span></div>
+                <div class="stat-main-val">${stats.luciaShifts} turnos</div>
+                <div class="stat-detail">${stats.lm} Mañanas · ${stats.lt} Tardes</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-header"><span>Tus ausencias</span><span>${stats.vacP2}V / ${stats.ldP2}LD</span></div>
+                <div class="stat-main-val">${stats.vacP2 + stats.ldP2} días</div>
+                <div class="stat-detail">Pendientes: ${yearStats.vacP2.pendientes}V · ${yearStats.ldP2.pendientes}LD</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-header"><span>Calendario</span><span>Solo lectura de ${p1}</span></div>
+                <div class="stat-main-val">${stats.festivos} Festivos</div>
+                <div class="stat-detail">Puedes ver el calendario completo de ${p1}</div>
+              </div>
+            </div>
+          `;
+          return;
+        }
         card.innerHTML = `
           <div class="card-title-row">
             <h2 class="card-title">📋 Resumen de ${MONTHS_ES[currentMonth]} ${currentYear}</h2>
@@ -2199,32 +1260,17 @@
         const leaveContainer = document.getElementById("leaveCardsContainer");
         leaveContainer.innerHTML = "";
 
-        const leaveConfigs = [
-          {
-            key: "VA",
-            title: `Vacaciones ${p1}`,
-            color: c.VA,
-            data: yStats.vacP1
-          },
-          {
-            key: "LDA",
-            title: `Libre Disposición ${p1}`,
-            color: c.LDA,
-            data: yStats.ldP1
-          },
-          {
-            key: "VL",
-            title: `Vacaciones ${p2}`,
-            color: c.VL,
-            data: yStats.vacP2
-          },
-          {
-            key: "LDL",
-            title: `Libre Disposición ${p2}`,
-            color: c.LDL,
-            data: yStats.ldP2
-          }
-        ];
+        const leaveConfigs = isLucia()
+          ? [
+              { key: "VL", title: `Vacaciones ${p2}`, color: c.VL, data: yStats.vacP2 },
+              { key: "LDL", title: `Libre Disposición ${p2}`, color: c.LDL, data: yStats.ldP2 }
+            ]
+          : [
+              { key: "VA", title: `Vacaciones ${p1}`, color: c.VA, data: yStats.vacP1 },
+              { key: "LDA", title: `Libre Disposición ${p1}`, color: c.LDA, data: yStats.ldP1 },
+              { key: "VL", title: `Vacaciones ${p2}`, color: c.VL, data: yStats.vacP2 },
+              { key: "LDL", title: `Libre Disposición ${p2}`, color: c.LDL, data: yStats.ldP2 }
+            ];
 
         leaveConfigs.forEach((item) => {
           const isOpen = openLeaveDrawer === item.key;
@@ -2296,6 +1342,73 @@
 
         if (recuentoMode === "anual") {
           const t = yStats.totals;
+          const ht = yStats.hoursTracking;
+          if (isLucia()) {
+            const rowsLuciaHtml = yStats.months.map((m) => {
+              const isCurrent = m.year === now.getFullYear() && m.month === now.getMonth();
+              return `
+                <tr class="${isCurrent ? "current-month-row" : ""}" data-open-month="${m.month}">
+                  <td><strong>${MONTHS_ES[m.month]}</strong></td>
+                  <td>${m.lm}</td>
+                  <td>${m.lt}</td>
+                  <td>${m.luciaShifts}</td>
+                  <td>${fmtNum(m.luciaHours)} h</td>
+                  <td>${m.vacP2}V / ${m.ldP2}LD</td>
+                </tr>
+              `;
+            }).join("");
+            content.innerHTML = `
+              <div class="card">
+                <div class="card-title-row">
+                  <h2 class="card-title">⏱️ Tus horas anuales (${p2} · ${recuentoYear})</h2>
+                  <span class="role-badge lucia">Solo tus datos</span>
+                </div>
+                <div class="stats-grid" style="margin-top: 0;">
+                  <div class="stat-box">
+                    <div class="stat-box-header"><span>Horas computables</span><span>Obj: ${fmtNum(ht.p2.required)} h</span></div>
+                    <div class="stat-main-val">${fmtNum(ht.p2.computable)} h</div>
+                    <div class="stat-detail">Base ${fmtNum(ht.p2.baseTarget)} h ${ht.p2.carryover !== 0 ? `(${fmtSignedHours(ht.p2.carryover)} ant.)` : ""}</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-box-header"><span>Turnos realizados</span><span>${t.lm}M · ${t.lt}T</span></div>
+                    <div class="stat-main-val">${t.luciaShifts} turnos</div>
+                    <div class="stat-detail">Horas trabajadas: ${fmtNum(t.luciaHours)} h</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-box-header"><span>Restante objetivo</span><span>${recuentoYear}</span></div>
+                    <div class="stat-main-val">${fmtNum(Math.max(0, ht.p2.remaining))} h</div>
+                    <div class="stat-detail">${ht.p2.remaining <= 0 ? "Objetivo completado" : "Pendientes de cubrir"}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title-row">
+                  <h2 class="card-title">🗓️ Tu desglose por meses (${recuentoYear})</h2>
+                </div>
+                <div class="table-scroll">
+                  <table class="summary-table">
+                    <thead>
+                      <tr><th>Mes</th><th>Mañanas</th><th>Tardes</th><th>Turnos</th><th>Horas</th><th>V / LD</th></tr>
+                    </thead>
+                    <tbody>${rowsLuciaHtml}</tbody>
+                    <tfoot>
+                      <tr>
+                        <td>Total</td><td>${t.lm}</td><td>${t.lt}</td><td>${t.luciaShifts}</td><td>${fmtNum(t.luciaHours)} h</td><td>${t.vacP2}V / ${t.ldP2}LD</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            `;
+            content.querySelectorAll("[data-open-month]").forEach((tr) => {
+              tr.addEventListener("click", () => {
+                recuentoMonth = Number(tr.getAttribute("data-open-month"));
+                recuentoMode = "mensual";
+                renderRecuento();
+              });
+            });
+            return;
+          }
           const ht = yStats.hoursTracking;
           const pctStr = t.albaPct.toFixed(1).replace(".", ",");
           const barW = Math.min(100, Math.max(0, t.albaPct));
@@ -2492,6 +1605,49 @@
         } else {
           // VISIÓN MENSUAL
           const m = yStats.months[recuentoMonth];
+          if (isLucia()) {
+            const monthPillsHtml = MONTHS_SHORT.map((lbl, idx) => `
+              <button type="button" class="month-pill ${idx === recuentoMonth ? "active" : ""}" data-pick-month="${idx}">${lbl}</button>
+            `).join("");
+            content.innerHTML = `
+              <div class="card">
+                <div class="month-pills-grid">${monthPillsHtml}</div>
+                <div class="card-title-row">
+                  <h2 class="card-title">📅 Tu detalle de ${MONTHS_ES[recuentoMonth]} ${recuentoYear}</h2>
+                  <button class="btn" id="jumpToCalMonthBtn">Ir al calendario →</button>
+                </div>
+                <div class="stats-grid">
+                  <div class="stat-box">
+                    <div class="stat-box-header"><span>${p2}</span><span>${fmtNum(m.luciaHours)} horas</span></div>
+                    <div class="stat-main-val">${m.luciaShifts} turnos</div>
+                    <div class="stat-detail">${m.lm} Mañanas · ${m.lt} Tardes</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-box-header"><span>Tus ausencias</span><span>${m.vacP2}V / ${m.ldP2}LD</span></div>
+                    <div class="stat-main-val">${m.vacP2 + m.ldP2} días</div>
+                    <div class="stat-detail">En ${MONTHS_ES[recuentoMonth]}</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-box-header"><span>Festivos</span><span>Mes</span></div>
+                    <div class="stat-main-val">${m.festivos} Festivos</div>
+                    <div class="stat-detail">Calendario compartido</div>
+                  </div>
+                </div>
+              </div>
+            `;
+            content.querySelectorAll("[data-pick-month]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                recuentoMonth = Number(btn.getAttribute("data-pick-month"));
+                renderRecuento();
+              });
+            });
+            document.getElementById("jumpToCalMonthBtn").addEventListener("click", () => {
+              currentYear = recuentoYear;
+              currentMonth = recuentoMonth;
+              switchTab("calendario");
+            });
+            return;
+          }
           const pctStr = m.albaPct.toFixed(1).replace(".", ",");
           const barW = Math.min(100, Math.max(0, m.albaPct));
           const isClose = Math.abs(m.deviationShifts) <= 0.5;
@@ -2602,6 +1758,11 @@
 
         document.getElementById("cfgPinEnabled").value = String(state.settings.pinEnabled !== false);
         document.getElementById("cfgPinCode").value = state.settings.pinCode || "1234";
+        const luciaPinLbl = document.getElementById("luciaPinStatusLabel");
+        if (luciaPinLbl) {
+          const isInitial = (state.settings.luciaPinCode || "1234") === "1234" || Boolean(state.settings.luciaMustChangePin);
+          luciaPinLbl.textContent = isInitial ? "Inicial (1234 · cambio pendiente)" : "Personalizada";
+        }
 
         const colorKeys = ["AM", "AT", "LM", "LT", "F", "VA", "LDA", "VL", "LDL"];
         const colorsGrid = document.getElementById("colorsConfigGrid");
@@ -2933,13 +2094,33 @@
           updatePinDots();
         }
         if (pinBuffer.length === 4) {
-          const expected = state.settings.pinCode || "1234";
-          if (pinBuffer === expected) {
+          const albaPin = state.settings.pinCode || "1234";
+          const luciaPin = state.settings.luciaPinCode || "1234";
+          if (pinBuffer === albaPin) {
+            activeRole = "alba";
+            sessionStorage.setItem(ROLE_SESSION_KEY, "alba");
             sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
             document.getElementById("pinScreen").classList.add("hidden");
             pinBuffer = "";
             updatePinDots();
+            renderAll();
             pullFromCloud(true);
+          } else if (pinBuffer === luciaPin) {
+            activeRole = "lucia";
+            sessionStorage.setItem(ROLE_SESSION_KEY, "lucia");
+            sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
+            document.getElementById("pinScreen").classList.add("hidden");
+            pinBuffer = "";
+            updatePinDots();
+            renderAll();
+            if (state.settings.luciaMustChangePin || luciaPin === "1234") {
+              document.getElementById("newLuciaPinInput").value = "";
+              document.getElementById("confirmLuciaPinInput").value = "";
+              document.getElementById("forceChangePinError").textContent = "";
+              document.getElementById("forceChangeLuciaPinModal").classList.remove("hidden");
+            } else {
+              pullFromCloud(true);
+            }
           } else {
             document.getElementById("pinError").textContent = "PIN incorrecto";
             setTimeout(() => {
@@ -2957,6 +2138,37 @@
         document.getElementById("pinScreen").classList.remove("hidden");
       });
 
+
+      document.getElementById("saveNewLuciaPinBtn").addEventListener("click", () => {
+        const p1 = document.getElementById("newLuciaPinInput").value.replace(/\D/g, "");
+        const p2 = document.getElementById("confirmLuciaPinInput").value.replace(/\D/g, "");
+        const errEl = document.getElementById("forceChangePinError");
+        if (p1.length !== 4) {
+          errEl.textContent = "Introduce 4 dígitos numéricos.";
+          return;
+        }
+        if (p1 === "1234") {
+          errEl.textContent = "Elige una contraseña distinta a 1234.";
+          return;
+        }
+        if (p1 !== p2) {
+          errEl.textContent = "Las contraseñas no coinciden.";
+          return;
+        }
+        state.settings.luciaPinCode = p1;
+        state.settings.luciaMustChangePin = false;
+        document.getElementById("forceChangeLuciaPinModal").classList.add("hidden");
+        commitStateChange();
+        showToast("Contraseña de Lucía actualizada");
+      });
+
+      document.getElementById("resetLuciaPinBtn").addEventListener("click", () => {
+        state.settings.luciaPinCode = "1234";
+        state.settings.luciaMustChangePin = true;
+        commitStateChange();
+        showToast("Contraseña de Lucía reseteada a 1234");
+      });
+
       // INICIALIZACIÓN
       setupPinPad();
       renderAll();
@@ -2968,5 +2180,23 @@
       }
     })();
   </script>
+
+  <!-- MODAL DE CONFIRMACIÓN PARA ACCIONES DESTRUCTIVAS -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-live="polite">
+    <div class="modal-card">
+      <h3 id="confirmModalTitle" style="margin: 0 0 6px; font-size: 17px; font-weight: 800;">Confirmar acción</h3>
+      <p id="confirmModalText" style="margin: 0 0 16px; font-size: 13px; color: var(--text-muted);"></p>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button class="btn" type="button" id="confirmCancelBtn">Cancelar</button>
+        <button class="btn btn-danger-soft" type="button" id="confirmAcceptBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-logout-wrap">
+    <button type="button" class="logout-mini-btn" id="footerLogoutBtn">Cerrar sesión</button>
+  </div>
+
+  <script src="/app.js"></script>
 </body>
 </html>

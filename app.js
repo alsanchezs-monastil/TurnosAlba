@@ -35,12 +35,57 @@
           cfgBtn.textContent = exceptionNextClick ? "Excepción ACTIVADA (próximo toque)" : "Activar excepción puntual";
         }
       }
-      function getExpectedHabitShift(dateKey) {
+      function getExpectedHabitShift(dateKey, brushCode) {
         const [y, m, d] = dateKey.split("-").map(Number);
         const dow = new Date(y, m - 1, d).getDay();
-        if (dow === 2) return "AT"; // Martes -> Tarde
-        if (dow >= 1 && dow <= 5) return "AM"; // L, X, J, V -> Mañana
+        if (dow === 0 || dow === 6) return null; // Fines de semana sin regla habitual
+        if (brushCode === "AM" || brushCode === "AT") {
+          return dow === 2 ? "AT" : "AM"; // Martes -> A.T., L/X/J/V -> A.M.
+        }
+        if (brushCode === "LM" || brushCode === "LT") {
+          return dow === 2 ? "LT" : "LM"; // Martes -> L.T., L/X/J/V -> L.M.
+        }
         return null;
+      }
+
+      function applyHabitRuleAndSetShift(dateKey, brushCode) {
+        const existing = state.shifts[dateKey];
+        let chosenCode = brushCode;
+        let wasAutoCorrected = false;
+        const expectedHabit = getExpectedHabitShift(dateKey, brushCode);
+        const habitMode = state.settings.habitMode || "enforce";
+
+        if (expectedHabit && expectedHabit !== chosenCode) {
+          const expectedMeta = getShiftMeta(expectedHabit);
+          const expectedShort = expectedMeta ? expectedMeta.code : expectedHabit;
+          if (habitMode === "enforce" && !exceptionNextClick) {
+            chosenCode = expectedHabit;
+            wasAutoCorrected = true;
+            if (state.shiftExceptions) delete state.shiftExceptions[dateKey];
+            if (existing === chosenCode) {
+              showToast(`Ya tiene el turno habitual (${expectedShort}). Pulsa "Excepción" para cambiarlo.`);
+              return false;
+            }
+            showToast(`Puesto turno habitual (${expectedShort}). Pulsa "Excepción" para forzar cambio.`);
+          } else {
+            if (!state.shiftExceptions) state.shiftExceptions = {};
+            state.shiftExceptions[dateKey] = true;
+            showToast(`Excepción marcada: lo habitual este día es ${expectedShort}`);
+            exceptionNextClick = false;
+            updateExceptionButtonsUI();
+          }
+        } else if (state.shiftExceptions && state.shiftExceptions[dateKey]) {
+          delete state.shiftExceptions[dateKey];
+        }
+
+        if (!wasAutoCorrected && existing === chosenCode) {
+          delete state.shifts[dateKey];
+          if (state.shiftExceptions) delete state.shiftExceptions[dateKey];
+        } else {
+          state.shifts[dateKey] = chosenCode;
+        }
+        commitStateChange();
+        return true;
       }
       // REGISTRO DE SERVICE WORKER PARA INSTALACIÓN PWA
       if ("serviceWorker" in navigator) {
@@ -241,7 +286,7 @@
         if (autoFillBtn) autoFillBtn.classList.toggle("hidden", isLucia());
         if (clearMonthBtn) clearMonthBtn.classList.toggle("hidden", isLucia());
         const calExcBtn = document.getElementById("calExceptionBtn");
-        if (calExcBtn) calExcBtn.classList.toggle("hidden", isLucia());
+        if (calExcBtn) calExcBtn.classList.remove("hidden");
         if (isLucia() && !document.getElementById("tab-ajustes").classList.contains("hidden")) {
           switchTab("calendario");
         }
@@ -276,6 +321,11 @@
               "x-app-pin": getActivePinHeader()
             }
           });
+          if (res.status === 401) {
+            setSyncStatus("", "Sesión caducada");
+            if (!silent) showToast("PIN no autorizado en servidor");
+            return;
+          }
           if (!res.ok) throw new Error("Offline");
           const data = await res.json();
           if (data && data.ok) {
@@ -302,19 +352,25 @@
         pushDebounce = setTimeout(() => pushToCloud(true), 450);
       }
 
-      async function pushToCloud(silent = false) {
+      async function pushToCloud(silent = false, extraPayload = null) {
         setSyncStatus("syncing", "Guardando...");
         try {
+          const bodyObj = extraPayload ? { ...state, ...extraPayload } : state;
           const res = await fetch("/api/state", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               "x-app-pin": getActivePinHeader()
             },
-            body: JSON.stringify(state)
+            body: JSON.stringify(bodyObj)
           });
+          let data = null;
+          try { data = await res.json(); } catch (_) {}
+          if (res.status === 400 || res.status === 401) {
+            setSyncStatus("", res.status === 401 ? "PIN no válido" : "Revisar");
+            return { ok: false, status: res.status, error: data?.error || "Operación rechazada por el servidor" };
+          }
           if (!res.ok) throw new Error("No cloud");
-          const data = await res.json();
           if (data && data.ok) {
             if (data.merged && data.state) {
               state = migrateAndNormalizeState(data.state);
@@ -323,7 +379,7 @@
             }
             setSyncStatus("synced", "Netlify Sync");
             if (!silent) showToast("Sincronizado con Netlify Blobs");
-            return;
+            return { ok: true, status: 200 };
           }
           throw new Error("Sync error");
         } catch (e) {
@@ -332,6 +388,7 @@
           setPendingQueue(q.slice(-20));
           setSyncStatus("", "Pendiente sync");
           if (!silent) showToast("Guardado local; se sincronizará al volver la conexión");
+          return { ok: false, status: 0, offline: true };
         }
       }
 
@@ -739,6 +796,7 @@
                   return;
                 }
                 delete state.shifts[dateKey];
+                if (state.shiftExceptions) delete state.shiftExceptions[dateKey];
                 commitStateChange();
                 return;
               }
@@ -750,12 +808,7 @@
                 showToast("No puedes modificar los días de Alba");
                 return;
               }
-              if (existing === activeBrush) {
-                delete state.shifts[dateKey];
-              } else {
-                state.shifts[dateKey] = activeBrush;
-              }
-              commitStateChange();
+              applyHabitRuleAndSetShift(dateKey, activeBrush);
               return;
             }
             if (activeBrush === "ERASE") {
@@ -765,32 +818,7 @@
                 commitStateChange();
               }
             } else {
-              let chosenCode = activeBrush;
-              const expectedHabit = getExpectedHabitShift(dateKey);
-              const habitMode = state.settings.habitMode || "enforce";
-              if ((chosenCode === "AM" || chosenCode === "AT") && expectedHabit && expectedHabit !== chosenCode) {
-                if (habitMode === "enforce" && !exceptionNextClick) {
-                  chosenCode = expectedHabit;
-                  showToast(`Puesto turno habitual (${expectedHabit === "AM" ? "A.M." : "A.T."}). Pulsa "Excepción" para forzar cambio.`);
-                  if (state.shiftExceptions) delete state.shiftExceptions[dateKey];
-                } else {
-                  if (!state.shiftExceptions) state.shiftExceptions = {};
-                  state.shiftExceptions[dateKey] = true;
-                  showToast(`Excepción marcada: lo habitual este día es ${expectedHabit === "AM" ? "Mañana (A.M.)" : "Tarde (A.T.)"}`);
-                  exceptionNextClick = false;
-                  updateExceptionButtonsUI();
-                }
-              } else if (state.shiftExceptions && state.shiftExceptions[dateKey]) {
-                delete state.shiftExceptions[dateKey];
-              }
-
-              if (state.shifts[dateKey] === chosenCode) {
-                delete state.shifts[dateKey];
-                if (state.shiftExceptions) delete state.shiftExceptions[dateKey];
-              } else {
-                state.shifts[dateKey] = chosenCode;
-              }
-              commitStateChange();
+              applyHabitRuleAndSetShift(dateKey, activeBrush);
             }
           });
 
@@ -807,6 +835,10 @@
         const container = document.getElementById("brushesContainer");
         container.innerHTML = "";
 
+        if (isLucia() && !isLuciaEditableShift(activeBrush) && activeBrush !== "ERASE") {
+          activeBrush = "LM";
+        }
+
         const activeMeta = getShiftMeta(activeBrush);
         if (activeMeta) {
           document.getElementById("activeBrushLabel").textContent = `${activeMeta.label} (${activeMeta.code})`;
@@ -822,9 +854,6 @@
               { title: `Vacaciones, LD y Cierres · ${p1}`, codes: ["VA", "LDA", "CVA", "CLDA"] },
               { title: `Vacaciones, LD y Cierres · ${p2}`, codes: ["VL", "LDL", "CVL", "CLDL"] }
             ];
-        if (isLucia() && !isLuciaEditableShift(activeBrush) && activeBrush !== "ERASE") {
-          activeBrush = "LM";
-        }
 
         groups.forEach((grp) => {
           const lbl = document.createElement("div");
@@ -1825,70 +1854,83 @@
         }
         if (pinBuffer.length === 4) {
           const enteredPin = pinBuffer;
-          (async () => {
-            let resolvedRole = null;
-            let cloudData = null;
-            let serverRespondedAuth = false;
+          const pinErrEl = document.getElementById("pinError");
+          pinErrEl.style.color = "var(--text-muted)";
+          pinErrEl.textContent = "Comprobando...";
 
+          (async () => {
             try {
-              const res = await fetch("/api/state", {
-                method: "GET",
-                headers: { "x-app-pin": enteredPin }
-              });
-              if (res.status === 401) {
-                serverRespondedAuth = true;
-                resolvedRole = null;
-              } else if (res.ok) {
-                const ct = res.headers.get("content-type") || "";
-                if (ct.includes("application/json")) {
-                  const data = await res.json();
-                  if (data && data.ok && data.role) {
-                    serverRespondedAuth = true;
-                    resolvedRole = data.role;
-                    cloudData = data.state || null;
+              let resolvedRole = null;
+              let cloudData = null;
+              let serverRespondedAuth = false;
+
+              try {
+                const res = await fetch("/api/state", {
+                  method: "GET",
+                  headers: { "x-app-pin": enteredPin }
+                });
+                if (res.status === 401) {
+                  serverRespondedAuth = true;
+                  resolvedRole = null;
+                } else if (res.ok) {
+                  const ct = res.headers.get("content-type") || "";
+                  if (ct.includes("application/json")) {
+                    const data = await res.json();
+                    if (data && data.ok && data.role) {
+                      serverRespondedAuth = true;
+                      resolvedRole = data.role;
+                      cloudData = data.state || null;
+                    }
                   }
                 }
+              } catch (e) {
+                // Sin conexión o entorno local sin Netlify Functions -> fallback local
               }
-            } catch (e) {
-              // Sin conexión o entorno local sin Netlify Functions -> fallback local
-            }
 
-            if (!serverRespondedAuth) {
-              const albaPin = state.settings.pinCode || "0000";
-              const luciaPin = state.settings.luciaPinCode || "1234";
-              if (enteredPin === albaPin) resolvedRole = "alba";
-              else if (enteredPin === luciaPin) resolvedRole = "lucia";
-            }
-
-            if (resolvedRole === "alba" || resolvedRole === "lucia") {
-              activeRole = resolvedRole;
-              sessionStorage.setItem(ROLE_SESSION_KEY, resolvedRole);
-              sessionStorage.setItem(PIN_SESSION_KEY, enteredPin);
-              sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
-              if (cloudData) {
-                state = migrateState(cloudData);
-                saveLocalState();
-                setSyncStatus("synced", "Sincronizado");
+              if (!serverRespondedAuth) {
+                const albaPin = state.settings.pinCode || "0000";
+                const luciaPin = state.settings.luciaPinCode || "1234";
+                if (enteredPin === albaPin) resolvedRole = "alba";
+                else if (enteredPin === luciaPin) resolvedRole = "lucia";
               }
-              document.getElementById("pinScreen").classList.add("hidden");
-              pinBuffer = "";
-              updatePinDots();
-              renderAll();
 
-              if (resolvedRole === "lucia" && (state.settings.luciaMustChangePin || enteredPin === "1234")) {
-                document.getElementById("newLuciaPinInput").value = "";
-                document.getElementById("confirmLuciaPinInput").value = "";
-                document.getElementById("forceChangePinError").textContent = "";
-                document.getElementById("forceChangeLuciaPinModal").classList.remove("hidden");
-              } else if (!cloudData) {
-                pullFromCloud(true);
-              }
-            } else {
-              document.getElementById("pinError").textContent = "PIN incorrecto";
-              setTimeout(() => {
+              if (resolvedRole === "alba" || resolvedRole === "lucia") {
+                activeRole = resolvedRole;
+                sessionStorage.setItem(ROLE_SESSION_KEY, resolvedRole);
+                sessionStorage.setItem(PIN_SESSION_KEY, enteredPin);
+                sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
+                if (cloudData) {
+                  state = migrateAndNormalizeState(cloudData);
+                  saveLocalState();
+                  setSyncStatus("synced", "Sincronizado");
+                }
+                pinErrEl.textContent = "";
+                document.getElementById("pinScreen").classList.add("hidden");
                 pinBuffer = "";
                 updatePinDots();
-              }, 350);
+                renderAll();
+
+                if (resolvedRole === "lucia" && (state.settings.luciaMustChangePin || enteredPin === "1234")) {
+                  document.getElementById("newLuciaPinInput").value = "";
+                  document.getElementById("confirmLuciaPinInput").value = "";
+                  document.getElementById("forceChangePinError").textContent = "";
+                  document.getElementById("forceChangeLuciaPinModal").classList.remove("hidden");
+                } else if (!cloudData) {
+                  pullFromCloud(true);
+                }
+              } else {
+                pinErrEl.style.color = "#b94429";
+                pinErrEl.textContent = "PIN incorrecto";
+                setTimeout(() => {
+                  pinBuffer = "";
+                  updatePinDots();
+                }, 350);
+              }
+            } catch (err) {
+              pinErrEl.style.color = "#b94429";
+              pinErrEl.textContent = "Error al abrir sesión. Inténtalo de nuevo.";
+              pinBuffer = "";
+              updatePinDots();
             }
           })();
         }
@@ -1924,12 +1966,20 @@
           errEl.textContent = "Las contraseñas no coinciden.";
           return;
         }
+        const prevPin = state.settings.luciaPinCode;
+        const prevMust = state.settings.luciaMustChangePin;
         state.settings.luciaPinCode = p1;
         state.settings.luciaMustChangePin = false;
         state.updatedAt = Date.now();
+        const pushRes = await pushToCloud(true, { pinChangeRequested: true, newLuciaPin: p1 });
+        if (pushRes && !pushRes.ok && (pushRes.status === 400 || pushRes.status === 401)) {
+          state.settings.luciaPinCode = prevPin;
+          state.settings.luciaMustChangePin = prevMust;
+          errEl.textContent = pushRes.error || "Elige otra contraseña.";
+          return;
+        }
         saveLocalState();
         document.getElementById("forceChangeLuciaPinModal").classList.add("hidden");
-        await pushToCloud(false);
         sessionStorage.setItem(PIN_SESSION_KEY, p1);
         renderAll();
         showToast("Contraseña de Lucía actualizada");

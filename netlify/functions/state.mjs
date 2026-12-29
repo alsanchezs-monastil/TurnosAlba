@@ -19,11 +19,11 @@ function resolveRole(req, currentState) {
   const envAlbaPin = (process.env.APP_PIN || "").trim();
   const envLuciaPin = (process.env.LUCIA_PIN || "").trim();
 
-  const storedAlbaPin = (currentState?.settings?.pinCode || "0000").trim();
-  const storedLuciaPin = (currentState?.settings?.luciaPinCode || "1234").trim();
+  const storedAlbaPin = (currentState?.settings?.pinCode || "").trim();
+  const storedLuciaPin = (currentState?.settings?.luciaPinCode || "").trim();
 
-  const albaPin = envAlbaPin || storedAlbaPin;
-  const luciaPin = envLuciaPin || storedLuciaPin;
+  const albaPin = storedAlbaPin || envAlbaPin || "0000";
+  const luciaPin = storedLuciaPin || envLuciaPin || "1234";
 
   if (albaPin && providedPin === albaPin) return "alba";
   if (luciaPin && providedPin === luciaPin) return "lucia";
@@ -44,6 +44,7 @@ function sanitizeStateForLucia(fullState) {
     targetPct: settings.targetPct ?? 75,
     shiftHours: settings.shiftHours ?? 7,
     includeLeaveInHours: Boolean(settings.includeLeaveInHours),
+    habitMode: settings.habitMode || "enforce",
     pinEnabled: settings.pinEnabled !== false,
     luciaMustChangePin: Boolean(settings.luciaMustChangePin),
     colors: settings.colors || {},
@@ -77,6 +78,8 @@ function sanitizeStateForLucia(fullState) {
 function mergeShiftsByRole(role, current, incoming) {
   const curShifts = { ...(current?.shifts || {}) };
   const incShifts = incoming?.shifts || {};
+  const curExceptions = { ...(current?.shiftExceptions || {}) };
+  const incExceptions = incoming?.shiftExceptions || {};
   const curMeta = { ...(current?.shiftMeta || {}) };
   const incMeta = incoming?.shiftMeta || {};
   const nowIso = new Date().toISOString();
@@ -84,6 +87,7 @@ function mergeShiftsByRole(role, current, incoming) {
   if (role === "alba") {
     return {
       shifts: { ...incShifts },
+      shiftExceptions: { ...incExceptions },
       shiftMeta: { ...curMeta, ...incMeta }
     };
   }
@@ -102,15 +106,21 @@ function mergeShiftsByRole(role, current, incoming) {
     if (!next) {
       if (existingIsLucia) {
         delete curShifts[key];
+        delete curExceptions[key];
         curMeta[key] = { by: "lucia", action: "delete", at: nowIso };
       }
     } else if (nextIsLucia) {
       curShifts[key] = next;
+      if (incExceptions[key]) {
+        curExceptions[key] = true;
+      } else {
+        delete curExceptions[key];
+      }
       curMeta[key] = { by: "lucia", code: next, at: nowIso };
     }
   }
 
-  return { shifts: curShifts, shiftMeta: curMeta };
+  return { shifts: curShifts, shiftExceptions: curExceptions, shiftMeta: curMeta };
 }
 
 export default async (req) => {
@@ -140,27 +150,40 @@ export default async (req) => {
       }
 
       if (role === "lucia") {
-        const currentAlbaPin = (process.env.APP_PIN || current?.settings?.pinCode || "0000").trim();
-        const requestedLuciaPin = (incoming?.settings?.luciaPinCode || current?.settings?.luciaPinCode || "1234").trim();
+        const currentAlbaPin = (current?.settings?.pinCode || process.env.APP_PIN || "0000").trim();
+        const existingLuciaPin = (current?.settings?.luciaPinCode || process.env.LUCIA_PIN || "1234").trim();
+        let nextLuciaPin = existingLuciaPin;
+        let nextLuciaMustChange =
+          current?.settings?.luciaMustChangePin !== undefined
+            ? Boolean(current.settings.luciaMustChangePin)
+            : true;
 
-        if (requestedLuciaPin === currentAlbaPin) {
-          return jsonResponse(400, { ok: false, error: "La contraseña de Lucía no puede coincidir con la de Alba" });
+        if (incoming?.pinChangeRequested === true) {
+          const requestedLuciaPin = String(incoming?.newLuciaPin || incoming?.settings?.luciaPinCode || "").replace(/\D/g, "").slice(0, 4);
+          if (requestedLuciaPin.length !== 4) {
+            return jsonResponse(400, { ok: false, error: "La contraseña debe tener 4 dígitos" });
+          }
+          if (requestedLuciaPin === "1234") {
+            return jsonResponse(400, { ok: false, error: "Elige una contraseña distinta a 1234" });
+          }
+          if (requestedLuciaPin === currentAlbaPin) {
+            return jsonResponse(400, { ok: false, error: "La contraseña de Lucía no puede coincidir con la de Alba" });
+          }
+          nextLuciaPin = requestedLuciaPin;
+          nextLuciaMustChange = false;
         }
 
         const merged = mergeShiftsByRole("lucia", current, incoming);
         const nextSettings = {
           ...(current?.settings || {}),
-          luciaPinCode: requestedLuciaPin,
-          luciaMustChangePin:
-            incoming?.settings?.luciaMustChangePin !== undefined
-              ? Boolean(incoming.settings.luciaMustChangePin)
-              : Boolean(current?.settings?.luciaMustChangePin)
+          luciaPinCode: nextLuciaPin,
+          luciaMustChangePin: nextLuciaMustChange
         };
         const toSave = {
           ...(current || {}),
           settings: nextSettings,
           shifts: merged.shifts,
-          shiftExceptions: current?.shiftExceptions || {},
+          shiftExceptions: merged.shiftExceptions,
           shiftMeta: merged.shiftMeta,
           updatedAt: Date.now(),
           syncedAt: new Date().toISOString()
@@ -210,6 +233,8 @@ export default async (req) => {
         syncedAt: new Date().toISOString()
       };
       delete toSave.forceOverwrite;
+      delete toSave.pinChangeRequested;
+      delete toSave.newLuciaPin;
 
       await store.setJSON(STATE_KEY, toSave);
       return jsonResponse(200, {

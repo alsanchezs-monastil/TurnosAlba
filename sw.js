@@ -1,4 +1,4 @@
-const CACHE_NAME = "turnos-alba-pwa-v7";
+const CACHE_NAME = "turnos-alba-pwa-v8";
 const APP_SHELL = [
   "/",
   "/index.html",

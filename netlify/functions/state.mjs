@@ -19,22 +19,19 @@ function resolveRole(req, currentState) {
   const envAlbaPin = (process.env.APP_PIN || "").trim();
   const envLuciaPin = (process.env.LUCIA_PIN || "").trim();
 
-  const storedAlbaPin = (currentState?.settings?.pinCode || "1234").trim();
+  const storedAlbaPin = (currentState?.settings?.pinCode || "0000").trim();
   const storedLuciaPin = (currentState?.settings?.luciaPinCode || "1234").trim();
 
   const albaPin = envAlbaPin || storedAlbaPin;
   const luciaPin = envLuciaPin || storedLuciaPin;
 
-  // Si ambos coinciden por configuración, priorizar env o denegar ambigüedad en escritura
-  if (albaPin && luciaPin && albaPin === luciaPin && envAlbaPin && envLuciaPin) {
-    return null;
-  }
-
   if (albaPin && providedPin === albaPin) return "alba";
   if (luciaPin && providedPin === luciaPin) return "lucia";
 
-  // Si no hay PIN configurado en entorno y el usuario no envió PIN pero la app no exige PIN
-  if (!envAlbaPin && currentState?.settings?.pinEnabled === false) return "alba";
+  // Si no hay PIN de entorno y explícitamente está desactivado en ajustes
+  if (!envAlbaPin && currentState && currentState.settings?.pinEnabled === false) {
+    return "alba";
+  }
   return null;
 }
 
@@ -54,7 +51,6 @@ function sanitizeStateForLucia(fullState) {
     quotas: {}
   };
 
-  // Solo cupos y horas objetivo de Lucía (sin exponer objetivos de Alba si no hace falta)
   for (const [yr, q] of Object.entries(settings.quotas || {})) {
     safeSettings.quotas[yr] = {
       vacP2: q?.vacP2 ?? 23,
@@ -73,6 +69,7 @@ function sanitizeStateForLucia(fullState) {
     syncedAt: fullState.syncedAt || null,
     settings: safeSettings,
     shifts: fullState.shifts || {},
+    shiftExceptions: fullState.shiftExceptions || {},
     shiftMeta: fullState.shiftMeta || {}
   };
 }
@@ -91,7 +88,6 @@ function mergeShiftsByRole(role, current, incoming) {
     };
   }
 
-  // Lucía: solo puede modificar o borrar sus propios códigos
   const allKeys = new Set([...Object.keys(curShifts), ...Object.keys(incShifts)]);
   for (const key of allKeys) {
     const existing = curShifts[key];
@@ -100,7 +96,6 @@ function mergeShiftsByRole(role, current, incoming) {
     const nextIsLucia = next && LUCIA_CODES.has(next);
 
     if (existing && !existingIsLucia) {
-      // Preservar días de Alba / Festivos intactos
       continue;
     }
 
@@ -145,10 +140,17 @@ export default async (req) => {
       }
 
       if (role === "lucia") {
+        const currentAlbaPin = (process.env.APP_PIN || current?.settings?.pinCode || "0000").trim();
+        const requestedLuciaPin = (incoming?.settings?.luciaPinCode || current?.settings?.luciaPinCode || "1234").trim();
+
+        if (requestedLuciaPin === currentAlbaPin) {
+          return jsonResponse(400, { ok: false, error: "La contraseña de Lucía no puede coincidir con la de Alba" });
+        }
+
         const merged = mergeShiftsByRole("lucia", current, incoming);
         const nextSettings = {
           ...(current?.settings || {}),
-          luciaPinCode: incoming?.settings?.luciaPinCode || current?.settings?.luciaPinCode || "1234",
+          luciaPinCode: requestedLuciaPin,
           luciaMustChangePin:
             incoming?.settings?.luciaMustChangePin !== undefined
               ? Boolean(incoming.settings.luciaMustChangePin)
@@ -158,6 +160,7 @@ export default async (req) => {
           ...(current || {}),
           settings: nextSettings,
           shifts: merged.shifts,
+          shiftExceptions: current?.shiftExceptions || {},
           shiftMeta: merged.shiftMeta,
           updatedAt: Date.now(),
           syncedAt: new Date().toISOString()
@@ -171,13 +174,11 @@ export default async (req) => {
         });
       }
 
-      // Rol Alba: evitar colisión de PINes si ambos vienen informados
+      // Rol Alba
       const incSettings = incoming.settings || {};
-      if (
-        incSettings.pinCode &&
-        incSettings.luciaPinCode &&
-        String(incSettings.pinCode).trim() === String(incSettings.luciaPinCode).trim()
-      ) {
+      const nextAlbaPin = String(incSettings.pinCode || current?.settings?.pinCode || "0000").trim();
+      const nextLuciaPin = String(incSettings.luciaPinCode || current?.settings?.luciaPinCode || "1234").trim();
+      if (nextAlbaPin === nextLuciaPin) {
         return jsonResponse(400, {
           ok: false,
           error: "La contraseña de Alba y la de Lucía no pueden ser iguales"

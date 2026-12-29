@@ -1,5 +1,8 @@
+(function () {
+      "use strict";
 
       const PENDING_QUEUE_KEY = "turnos_alba_pending_queue_v1";
+      const PIN_SESSION_KEY = "turnos_alba_pin_session";
       let settingsYear = new Date().getFullYear();
       let exceptionNextClick = false;
       let pendingConfirmCallback = null;
@@ -10,38 +13,35 @@
       function setPendingQueue(q) {
         localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(q));
       }
+      function getActivePinHeader() {
+        const sPin = sessionStorage.getItem(PIN_SESSION_KEY);
+        if (sPin) return sPin;
+        return isLucia() ? (state.settings.luciaPinCode || "1234") : (state.settings.pinCode || "0000");
+      }
       function openConfirmModal(title, text, onAccept) {
         document.getElementById("confirmModalTitle").textContent = title;
         document.getElementById("confirmModalText").textContent = text;
         pendingConfirmCallback = onAccept;
         document.getElementById("confirmModal").classList.remove("hidden");
       }
-      document.getElementById("confirmCancelBtn").addEventListener("click", () => {
-        pendingConfirmCallback = null;
-        document.getElementById("confirmModal").classList.add("hidden");
-      });
-      document.getElementById("confirmAcceptBtn").addEventListener("click", () => {
-        const fn = pendingConfirmCallback;
-        pendingConfirmCallback = null;
-        document.getElementById("confirmModal").classList.add("hidden");
-        if (typeof fn === "function") fn();
-      });
-
+      function updateExceptionButtonsUI() {
+        const calBtn = document.getElementById("calExceptionBtn");
+        if (calBtn) {
+          calBtn.textContent = exceptionNextClick ? "Excepción: ON (próximo toque)" : "Excepción: OFF";
+          calBtn.classList.toggle("btn-primary", exceptionNextClick);
+        }
+        const cfgBtn = document.getElementById("toggleExceptionBtn");
+        if (cfgBtn) {
+          cfgBtn.textContent = exceptionNextClick ? "Excepción ACTIVADA (próximo toque)" : "Activar excepción puntual";
+        }
+      }
       function getExpectedHabitShift(dateKey) {
         const [y, m, d] = dateKey.split("-").map(Number);
         const dow = new Date(y, m - 1, d).getDay();
-        if (dow === 2) return "AT"; // Martes tarde
-        if (dow >= 1 && dow <= 5) return "AM"; // L, X, J, V mañana
+        if (dow === 2) return "AT"; // Martes -> Tarde
+        if (dow >= 1 && dow <= 5) return "AM"; // L, X, J, V -> Mañana
         return null;
       }
-
-      function isShiftException(dateKey, code) {
-        if (!code || (code !== "AM" && code !== "AT")) return false;
-        const expected = getExpectedHabitShift(dateKey);
-        return Boolean(expected && expected !== code);
-      }
-
-(function () {
       // REGISTRO DE SERVICE WORKER PARA INSTALACIÓN PWA
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
@@ -106,9 +106,9 @@
           targetPct: 75,
           shiftHours: 7,
           includeLeaveInHours: false,
-          habitMode: "warn",
+          habitMode: "enforce",
           pinEnabled: true,
-          pinCode: "1234",
+          pinCode: "0000",
           luciaPinCode: "1234",
           luciaMustChangePin: true,
           colors: { ...DEFAULT_COLORS },
@@ -187,6 +187,8 @@
           }
         });
 
+        if (!merged.settings.habitMode) merged.settings.habitMode = "enforce";
+        if (!merged.shiftExceptions) merged.shiftExceptions = {};
         if (!merged.settings.luciaPinCode) merged.settings.luciaPinCode = "1234";
         if (merged.settings.luciaMustChangePin === undefined) {
           merged.settings.luciaMustChangePin = merged.settings.luciaPinCode === "1234";
@@ -238,6 +240,8 @@
         const clearMonthBtn = document.getElementById("clearMonthBtn");
         if (autoFillBtn) autoFillBtn.classList.toggle("hidden", isLucia());
         if (clearMonthBtn) clearMonthBtn.classList.toggle("hidden", isLucia());
+        const calExcBtn = document.getElementById("calExceptionBtn");
+        if (calExcBtn) calExcBtn.classList.toggle("hidden", isLucia());
         if (isLucia() && !document.getElementById("tab-ajustes").classList.contains("hidden")) {
           switchTab("calendario");
         }
@@ -269,7 +273,7 @@
           const res = await fetch("/api/state", {
             method: "GET",
             headers: {
-              "x-app-pin": state.settings.pinCode || ""
+              "x-app-pin": getActivePinHeader()
             }
           });
           if (!res.ok) throw new Error("Offline");
@@ -305,7 +309,7 @@
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "x-app-pin": state.settings.pinCode || ""
+              "x-app-pin": getActivePinHeader()
             },
             body: JSON.stringify(state)
           });
@@ -327,7 +331,7 @@
           q.push({ updatedAt: state.updatedAt, at: Date.now() });
           setPendingQueue(q.slice(-20));
           setSyncStatus("", "Pendiente sync");
-          if (!silent) showToast("Guardado local; se reintentará al recuperar conexión");
+          if (!silent) showToast("Guardado local; se sincronizará al volver la conexión");
         }
       }
 
@@ -757,25 +761,29 @@
             if (activeBrush === "ERASE") {
               if (state.shifts[dateKey]) {
                 delete state.shifts[dateKey];
+                if (state.shiftExceptions) delete state.shiftExceptions[dateKey];
                 commitStateChange();
               }
             } else {
               let chosenCode = activeBrush;
               const expectedHabit = getExpectedHabitShift(dateKey);
-              const habitMode = state.settings.habitMode || "warn";
+              const habitMode = state.settings.habitMode || "enforce";
               if ((chosenCode === "AM" || chosenCode === "AT") && expectedHabit && expectedHabit !== chosenCode) {
                 if (habitMode === "enforce" && !exceptionNextClick) {
                   chosenCode = expectedHabit;
-                  showToast(`Ajustado a turno habitual (${expectedHabit === "AM" ? "A.M." : "A.T."}). Activa Excepción para forzar.`);
+                  showToast(`Puesto turno habitual (${expectedHabit === "AM" ? "A.M." : "A.T."}). Pulsa "Excepción" para forzar cambio.`);
+                  if (state.shiftExceptions) delete state.shiftExceptions[dateKey];
                 } else {
                   if (!state.shiftExceptions) state.shiftExceptions = {};
                   state.shiftExceptions[dateKey] = true;
-                  showToast(`Aviso: ${dateKey} suele ser ${expectedHabit === "AM" ? "Mañana (A.M.)" : "Tarde (A.T.)"}`);
+                  showToast(`Excepción marcada: lo habitual este día es ${expectedHabit === "AM" ? "Mañana (A.M.)" : "Tarde (A.T.)"}`);
+                  exceptionNextClick = false;
+                  updateExceptionButtonsUI();
                 }
-                exceptionNextClick = false;
               } else if (state.shiftExceptions && state.shiftExceptions[dateKey]) {
                 delete state.shiftExceptions[dateKey];
               }
+
               if (state.shifts[dateKey] === chosenCode) {
                 delete state.shifts[dateKey];
                 if (state.shiftExceptions) delete state.shiftExceptions[dateKey];
@@ -1112,7 +1120,7 @@
             });
             return;
           }
-          const ht = yStats.hoursTracking;
+          
           const pctStr = t.albaPct.toFixed(1).replace(".", ",");
           const barW = Math.min(100, Math.max(0, t.albaPct));
           const isClose = Math.abs(t.deviationShifts) <= 0.5;
@@ -1433,24 +1441,24 @@
         document.getElementById("cfgShiftHours").value = state.settings.shiftHours ?? 7;
 
         // Jornada anual y saldo año anterior
-        document.getElementById("cfgHoursYear").textContent = currentYear;
+        const yearSel = document.getElementById("cfgYearSelect");
+        if (yearSel) yearSel.value = String(settingsYear);
         document.getElementById("lblTargetHoursP1").textContent = `Horas totales anuales ${p1} (objetivo)`;
         document.getElementById("lblCarryoverP1").textContent = `Horas arrastradas año anterior ${p1}`;
         document.getElementById("lblTargetHoursP2").textContent = `Horas totales anuales ${p2} (objetivo)`;
         document.getElementById("lblCarryoverP2").textContent = `Horas arrastradas año anterior ${p2}`;
 
-        settingsYear = settingsYear || currentYear;
-        if (document.getElementById("cfgYearSelect")) document.getElementById("cfgYearSelect").value = String(settingsYear);
         const hCfg = getYearAnnualHoursConfig(settingsYear);
         document.getElementById("cfgTargetHoursP1").value = hCfg.targetP1;
         document.getElementById("cfgCarryoverP1").value = hCfg.carryoverP1;
         document.getElementById("cfgTargetHoursP2").value = hCfg.targetP2;
         document.getElementById("cfgCarryoverP2").value = hCfg.carryoverP2;
         document.getElementById("cfgIncludeLeaveInHours").value = String(Boolean(state.settings.includeLeaveInHours));
-        if (document.getElementById("cfgHabitMode")) document.getElementById("cfgHabitMode").value = state.settings.habitMode || "warn";
+        if (document.getElementById("cfgHabitMode")) document.getElementById("cfgHabitMode").value = state.settings.habitMode || "enforce";
+        updateExceptionButtonsUI();
 
         // Cupos anuales separados Alba / Lucía
-        document.getElementById("cfgQuotaYear").textContent = currentYear;
+        document.getElementById("cfgQuotaYear").textContent = settingsYear;
         document.getElementById("lblVacQuotaP1").textContent = `Días de Vacaciones ${p1}`;
         document.getElementById("lblLdQuotaP1").textContent = `Días de Libre Disposición (LD) ${p1}`;
         document.getElementById("lblVacQuotaP2").textContent = `Días de Vacaciones ${p2}`;
@@ -1671,23 +1679,23 @@
       });
 
       document.getElementById("cfgTargetHoursP1").addEventListener("change", (e) => {
-        ensureYearAnnualHours(currentYear);
-        state.settings.annualHours[currentYear].targetP1 = Math.max(0, Number(e.target.value) || 0);
+        ensureYearAnnualHours(settingsYear);
+        state.settings.annualHours[settingsYear].targetP1 = Math.max(0, Number(e.target.value) || 0);
         commitStateChange();
       });
       document.getElementById("cfgCarryoverP1").addEventListener("change", (e) => {
-        ensureYearAnnualHours(currentYear);
-        state.settings.annualHours[currentYear].carryoverP1 = Number(e.target.value) || 0;
+        ensureYearAnnualHours(settingsYear);
+        state.settings.annualHours[settingsYear].carryoverP1 = Number(e.target.value) || 0;
         commitStateChange();
       });
       document.getElementById("cfgTargetHoursP2").addEventListener("change", (e) => {
-        ensureYearAnnualHours(currentYear);
-        state.settings.annualHours[currentYear].targetP2 = Math.max(0, Number(e.target.value) || 0);
+        ensureYearAnnualHours(settingsYear);
+        state.settings.annualHours[settingsYear].targetP2 = Math.max(0, Number(e.target.value) || 0);
         commitStateChange();
       });
       document.getElementById("cfgCarryoverP2").addEventListener("change", (e) => {
-        ensureYearAnnualHours(currentYear);
-        state.settings.annualHours[currentYear].carryoverP2 = Number(e.target.value) || 0;
+        ensureYearAnnualHours(settingsYear);
+        state.settings.annualHours[settingsYear].carryoverP2 = Number(e.target.value) || 0;
         commitStateChange();
       });
       document.getElementById("cfgIncludeLeaveInHours").addEventListener("change", (e) => {
@@ -1696,23 +1704,23 @@
       });
 
       document.getElementById("cfgVacQuotaP1").addEventListener("change", (e) => {
-        ensureYearQuotas(currentYear);
-        state.settings.quotas[currentYear].vacP1 = Math.max(0, Number(e.target.value) || 0);
+        ensureYearQuotas(settingsYear);
+        state.settings.quotas[settingsYear].vacP1 = Math.max(0, Number(e.target.value) || 0);
         commitStateChange();
       });
       document.getElementById("cfgLdQuotaP1").addEventListener("change", (e) => {
-        ensureYearQuotas(currentYear);
-        state.settings.quotas[currentYear].ldP1 = Math.max(0, Number(e.target.value) || 0);
+        ensureYearQuotas(settingsYear);
+        state.settings.quotas[settingsYear].ldP1 = Math.max(0, Number(e.target.value) || 0);
         commitStateChange();
       });
       document.getElementById("cfgVacQuotaP2").addEventListener("change", (e) => {
-        ensureYearQuotas(currentYear);
-        state.settings.quotas[currentYear].vacP2 = Math.max(0, Number(e.target.value) || 0);
+        ensureYearQuotas(settingsYear);
+        state.settings.quotas[settingsYear].vacP2 = Math.max(0, Number(e.target.value) || 0);
         commitStateChange();
       });
       document.getElementById("cfgLdQuotaP2").addEventListener("change", (e) => {
-        ensureYearQuotas(currentYear);
-        state.settings.quotas[currentYear].ldP2 = Math.max(0, Number(e.target.value) || 0);
+        ensureYearQuotas(settingsYear);
+        state.settings.quotas[settingsYear].ldP2 = Math.max(0, Number(e.target.value) || 0);
         commitStateChange();
       });
 
@@ -1726,7 +1734,7 @@
         commitStateChange();
         showToast(state.settings.pinEnabled ? "Bloqueo por PIN activado" : "Bloqueo por PIN desactivado");
       });
-      document.getElementById("cfgPinCode").addEventListener("change", (e) => {
+      document.getElementById("cfgPinCode").addEventListener("change", async (e) => {
         const val = e.target.value.replace(/\D/g, "").slice(0, 4);
         if (val.length !== 4) {
           e.target.value = state.settings.pinCode;
@@ -1739,7 +1747,11 @@
           return;
         }
         state.settings.pinCode = val;
-        commitStateChange();
+        state.updatedAt = Date.now();
+        saveLocalState();
+        renderAll();
+        await pushToCloud(false);
+        sessionStorage.setItem(PIN_SESSION_KEY, val);
         showToast("PIN de Alba actualizado");
       });
 
@@ -1812,52 +1824,87 @@
           updatePinDots();
         }
         if (pinBuffer.length === 4) {
-          const albaPin = state.settings.pinCode || "1234";
-          const luciaPin = state.settings.luciaPinCode || "1234";
-          if (pinBuffer === albaPin) {
-            activeRole = "alba";
-            sessionStorage.setItem(ROLE_SESSION_KEY, "alba");
-            sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
-            document.getElementById("pinScreen").classList.add("hidden");
-            pinBuffer = "";
-            updatePinDots();
-            renderAll();
-            pullFromCloud(true);
-          } else if (pinBuffer === luciaPin) {
-            activeRole = "lucia";
-            sessionStorage.setItem(ROLE_SESSION_KEY, "lucia");
-            sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
-            document.getElementById("pinScreen").classList.add("hidden");
-            pinBuffer = "";
-            updatePinDots();
-            renderAll();
-            if (state.settings.luciaMustChangePin || luciaPin === "1234") {
-              document.getElementById("newLuciaPinInput").value = "";
-              document.getElementById("confirmLuciaPinInput").value = "";
-              document.getElementById("forceChangePinError").textContent = "";
-              document.getElementById("forceChangeLuciaPinModal").classList.remove("hidden");
-            } else {
-              pullFromCloud(true);
+          const enteredPin = pinBuffer;
+          (async () => {
+            let resolvedRole = null;
+            let cloudData = null;
+            let serverRespondedAuth = false;
+
+            try {
+              const res = await fetch("/api/state", {
+                method: "GET",
+                headers: { "x-app-pin": enteredPin }
+              });
+              if (res.status === 401) {
+                serverRespondedAuth = true;
+                resolvedRole = null;
+              } else if (res.ok) {
+                const ct = res.headers.get("content-type") || "";
+                if (ct.includes("application/json")) {
+                  const data = await res.json();
+                  if (data && data.ok && data.role) {
+                    serverRespondedAuth = true;
+                    resolvedRole = data.role;
+                    cloudData = data.state || null;
+                  }
+                }
+              }
+            } catch (e) {
+              // Sin conexión o entorno local sin Netlify Functions -> fallback local
             }
-          } else {
-            document.getElementById("pinError").textContent = "PIN incorrecto";
-            setTimeout(() => {
+
+            if (!serverRespondedAuth) {
+              const albaPin = state.settings.pinCode || "0000";
+              const luciaPin = state.settings.luciaPinCode || "1234";
+              if (enteredPin === albaPin) resolvedRole = "alba";
+              else if (enteredPin === luciaPin) resolvedRole = "lucia";
+            }
+
+            if (resolvedRole === "alba" || resolvedRole === "lucia") {
+              activeRole = resolvedRole;
+              sessionStorage.setItem(ROLE_SESSION_KEY, resolvedRole);
+              sessionStorage.setItem(PIN_SESSION_KEY, enteredPin);
+              sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
+              if (cloudData) {
+                state = migrateState(cloudData);
+                saveLocalState();
+                setSyncStatus("synced", "Sincronizado");
+              }
+              document.getElementById("pinScreen").classList.add("hidden");
               pinBuffer = "";
               updatePinDots();
-            }, 350);
-          }
+              renderAll();
+
+              if (resolvedRole === "lucia" && (state.settings.luciaMustChangePin || enteredPin === "1234")) {
+                document.getElementById("newLuciaPinInput").value = "";
+                document.getElementById("confirmLuciaPinInput").value = "";
+                document.getElementById("forceChangePinError").textContent = "";
+                document.getElementById("forceChangeLuciaPinModal").classList.remove("hidden");
+              } else if (!cloudData) {
+                pullFromCloud(true);
+              }
+            } else {
+              document.getElementById("pinError").textContent = "PIN incorrecto";
+              setTimeout(() => {
+                pinBuffer = "";
+                updatePinDots();
+              }, 350);
+            }
+          })();
         }
       }
 
       document.getElementById("lockBtn").addEventListener("click", () => {
         sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+        sessionStorage.removeItem(ROLE_SESSION_KEY);
+        sessionStorage.removeItem(PIN_SESSION_KEY);
         pinBuffer = "";
         updatePinDots();
         document.getElementById("pinScreen").classList.remove("hidden");
       });
 
 
-      document.getElementById("saveNewLuciaPinBtn").addEventListener("click", () => {
+      document.getElementById("saveNewLuciaPinBtn").addEventListener("click", async () => {
         const p1 = document.getElementById("newLuciaPinInput").value.replace(/\D/g, "");
         const p2 = document.getElementById("confirmLuciaPinInput").value.replace(/\D/g, "");
         const errEl = document.getElementById("forceChangePinError");
@@ -1869,7 +1916,7 @@
           errEl.textContent = "Elige una contraseña distinta a 1234.";
           return;
         }
-        if (p1 === (state.settings.pinCode || "1234")) {
+        if (p1 === (state.settings.pinCode || "0000")) {
           errEl.textContent = "No puede coincidir con la contraseña de Alba.";
           return;
         }
@@ -1879,8 +1926,12 @@
         }
         state.settings.luciaPinCode = p1;
         state.settings.luciaMustChangePin = false;
+        state.updatedAt = Date.now();
+        saveLocalState();
         document.getElementById("forceChangeLuciaPinModal").classList.add("hidden");
-        commitStateChange();
+        await pushToCloud(false);
+        sessionStorage.setItem(PIN_SESSION_KEY, p1);
+        renderAll();
         showToast("Contraseña de Lucía actualizada");
       });
 
@@ -1897,40 +1948,35 @@
         );
       });
 
-      // INICIALIZACIÓN
-      setupPinPad();
-      renderAll();
 
-      if (state.settings.pinEnabled !== false && sessionStorage.getItem(UNLOCK_SESSION_KEY) !== "1") {
-        document.getElementById("pinScreen").classList.remove("hidden");
-      } else {
-        pullFromCloud(true);
-      }
-    })();
-
-      window.addEventListener("online", () => {
-        if (getPendingQueue().length > 0) {
-          pushToCloud(true).then(() => setPendingQueue([]));
-        }
+      document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+        pendingConfirmCallback = null;
+        document.getElementById("confirmModal").classList.add("hidden");
+      });
+      document.getElementById("confirmAcceptBtn").addEventListener("click", () => {
+        const fn = pendingConfirmCallback;
+        pendingConfirmCallback = null;
+        document.getElementById("confirmModal").classList.add("hidden");
+        if (typeof fn === "function") fn();
       });
 
+      document.getElementById("cfgYearSelect").addEventListener("change", (e) => {
+        settingsYear = Number(e.target.value) || currentYear;
+        renderAjustes();
+      });
 
-      const cfgYearSel = document.getElementById("cfgYearSelect");
-      if (cfgYearSel) {
-        cfgYearSel.value = String(settingsYear);
-        cfgYearSel.addEventListener("change", (e) => {
-          settingsYear = Number(e.target.value) || currentYear;
-          renderAjustes();
-        });
-      }
       document.getElementById("cfgHabitMode").addEventListener("change", (e) => {
         state.settings.habitMode = e.target.value;
         commitStateChange();
       });
-      document.getElementById("toggleExceptionBtn").addEventListener("click", (e) => {
+
+      function toggleExceptionHandler() {
         exceptionNextClick = !exceptionNextClick;
-        e.target.textContent = exceptionNextClick ? "Excepción ACTIVADA para próximo toque" : "Activar excepción puntual";
-      });
+        updateExceptionButtonsUI();
+      }
+      document.getElementById("toggleExceptionBtn").addEventListener("click", toggleExceptionHandler);
+      document.getElementById("calExceptionBtn").addEventListener("click", toggleExceptionHandler);
+
       document.getElementById("exportCsvBtn").addEventListener("click", () => {
         const lines = ["fecha,codigo,excepcion"];
         Object.keys(state.shifts).sort().forEach((k) => {
@@ -1944,6 +1990,7 @@
         a.click();
         URL.revokeObjectURL(url);
       });
+
       document.getElementById("copyWhatsappBtn").addEventListener("click", () => {
         const m = computeMonthStats(currentYear, currentMonth);
         const p1 = state.settings.person1Name || "Alba";
@@ -1953,10 +2000,32 @@
           : `Resumen ${MONTHS_ES[currentMonth]} ${currentYear}: ${p1} ${m.albaShifts} turnos (${fmtNum(m.albaHours)}h, ${m.albaPct.toFixed(1)}%) · ${p2} ${m.luciaShifts} turnos (${fmtNum(m.luciaHours)}h) · Total ${fmtNum(m.totalHours)}h.`;
         navigator.clipboard?.writeText(txt).then(() => showToast("Resumen copiado para WhatsApp")).catch(() => showToast(txt));
       });
-      document.getElementById("footerLogoutBtn").addEventListener("click", () => {
+
+      function doLogout() {
         sessionStorage.removeItem(UNLOCK_SESSION_KEY);
         sessionStorage.removeItem(ROLE_SESSION_KEY);
+        sessionStorage.removeItem(PIN_SESSION_KEY);
         pinBuffer = "";
         updatePinDots();
+        document.getElementById("pinError").textContent = "";
         document.getElementById("pinScreen").classList.remove("hidden");
+      }
+      document.getElementById("footerLogoutBtn").addEventListener("click", doLogout);
+
+      window.addEventListener("online", () => {
+        if (getPendingQueue().length > 0) {
+          pushToCloud(true).then(() => setPendingQueue([]));
+        }
       });
+
+      // INICIALIZACIÓN
+      setupPinPad();
+      renderAll();
+
+      if (state.settings.pinEnabled !== false && sessionStorage.getItem(UNLOCK_SESSION_KEY) !== "1") {
+        document.getElementById("pinScreen").classList.remove("hidden");
+      } else {
+        document.getElementById("pinScreen").classList.add("hidden");
+        pullFromCloud(true);
+      }
+    })();
